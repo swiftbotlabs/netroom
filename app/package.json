@@ -1,0 +1,28 @@
+{
+  "name": "netroom-app",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --mode devchain",
+    "build": "tsc --noEmit && vite build",
+    "build:local": "tsc --noEmit && vite build --mode devchain",
+    "preview": "vite preview",
+    "test:e2e": "node e2e/practice.mjs && node e2e/check.mjs && node e2e/room.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/spline-sans-mono": "^5.3.1",
+    "@zama-fhe/sdk": "3.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.14"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "5.9.3",
+    "vite": "^8.0.0"
+  }
+}

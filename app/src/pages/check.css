@@ -1,0 +1,146 @@
+/* Used by "Check it as a stranger" and by the auditor's view. */
+
+/* Collapsed borders do not travel with a sticky column. */
+.debt-book {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.debt-book th,
+.whole {
+  white-space: nowrap;
+}
+
+.debt-book td,
+.debt-book thead th {
+  min-width: 104px;
+}
+
+/* The firm's name stays in sight while the row scrolls sideways on a phone. */
+.debt-book th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+  padding-right: 14px;
+  min-width: 0;
+}
+
+.debt-book .self::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background: var(--rule);
+  vertical-align: middle;
+}
+
+.slide-hint {
+  display: none;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .slide-hint {
+    display: block;
+  }
+}
+
+.check-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 64px);
+}
+
+.check-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-content: start;
+}
+
+.check-section > h2 {
+  font-size: clamp(24px, 2.8vw, 31px);
+}
+
+.fact-line {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1.3fr);
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fact-line dt {
+  color: var(--muted);
+}
+
+.fact-line dd {
+  overflow-wrap: anywhere;
+}
+
+.learn > li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.learn .sealed {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  margin-top: 6px;
+}
+
+.learn .open-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.trail li[data-state='failed'] .mark {
+  border-color: var(--out);
+  color: var(--out);
+}
+
+.proof-values {
+  display: grid;
+  max-width: 440px;
+}
+
+.history li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 2px 18px;
+  align-items: baseline;
+}
+
+@media (max-width: 720px) {
+  .history li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .history li > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- auditor ---------- */
+
+@media (max-width: 480px) {
+  .auditor-parts .segments {
+    display: grid;
+  }
+}
+
+.view-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 18px;
+  align-items: center;
+}
+
+.view-row .mono {
+  overflow-wrap: anywhere;
+}

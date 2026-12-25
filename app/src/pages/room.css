@@ -1,0 +1,345 @@
+/* The rooms list, the form that opens a room, and one room. */
+
+.quiet-h2 {
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+
+.block {
+  display: block;
+}
+
+.row-problem {
+  color: var(--out);
+  font-size: 14.5px;
+}
+
+/* ---------- list of rooms ---------- */
+
+.rooms-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: 44px clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.own-address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.own-address > .mono {
+  overflow-wrap: anywhere;
+}
+
+.room-list > li {
+  padding: 0;
+}
+
+.room-item {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  text-decoration: none;
+}
+
+.room-item strong {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.room-item:hover strong {
+  text-decoration: underline;
+}
+
+.room-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.turn {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 7px;
+  margin-right: 7px;
+}
+
+/* ---------- opening a room ---------- */
+
+.open-form {
+  gap: 26px;
+}
+
+.open-form fieldset,
+.keep {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.open-form legend,
+.keep legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.open-form .segments {
+  justify-self: start;
+}
+
+.member-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.member-rows > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 330px) minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.member-rows > .removable {
+  grid-template-columns: 20px minmax(0, 330px) minmax(0, 1fr) auto;
+}
+
+.member-n {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.member-you {
+  grid-column: 2 / -1;
+  font-weight: 600;
+}
+
+.member-rows input.mono {
+  font-size: 13.5px;
+  letter-spacing: -0.04em;
+  padding-inline: 10px;
+}
+
+.member-rows .row-problem {
+  grid-column: 2 / -1;
+}
+
+/* ---------- one room ---------- */
+
+.room-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.share .small {
+  flex: 1 1 300px;
+}
+
+.copy-by-hand {
+  border: 1.5px solid #aab3be;
+  border-radius: 8px;
+  padding: 7px 10px;
+  width: min(100%, 420px);
+  font-size: 14px;
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-areas: 'figure trail' 'people trail';
+  grid-template-rows: auto 1fr;
+  gap: 32px clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+.room-figure {
+  grid-area: figure;
+}
+
+.room-trail {
+  grid-area: trail;
+}
+
+.room-people {
+  grid-area: people;
+}
+
+.people > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+
+.name-form .field {
+  flex: 1 1 160px;
+}
+
+.name-form input {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+.name-form .button {
+  min-height: 38px;
+}
+
+.owe-row .row-problem {
+  grid-column: 1 / -1;
+}
+
+.cash {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.cash-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+  font-weight: 600;
+}
+
+.look-again {
+  margin-bottom: 6px;
+}
+
+.room-trail .notice .button,
+.held .button {
+  margin-top: 6px;
+}
+
+.way-out {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.match {
+  font-size: 14.5px;
+  color: var(--in);
+}
+
+.open-form textarea,
+.room-people textarea {
+  resize: vertical;
+}
+
+.statement td,
+.statement th {
+  padding-inline: 6px;
+}
+
+.statement-total th,
+.statement-total td {
+  border-bottom: 0;
+  border-top: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+.room-whole {
+  margin-top: 48px;
+}
+
+.stale {
+  padding-top: 20px;
+}
+
+@media (max-width: 920px) {
+  .rooms-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'figure' 'trail' 'people';
+    grid-template-rows: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .member-rows > li,
+  .member-rows > .removable {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+  }
+
+  .member-rows > li > .field:first-of-type {
+    grid-column: 2 / -1;
+  }
+
+  .member-rows > li > .field:nth-of-type(2) {
+    grid-column: 2 / -1;
+  }
+
+  .member-rows > .removable > .field:nth-of-type(2) {
+    grid-column: 2;
+  }
+
+  /* A whole address fits, so that it can be compared by eye. */
+  .member-rows input.mono {
+    font-size: 12.5px;
+    padding-inline: 8px;
+  }
+
+  .own-address > .mono {
+    font-size: 14px;
+  }
+
+  .statement {
+    font-size: 14.5px;
+  }
+
+  .open-form .segments {
+    width: 100%;
+  }
+}
