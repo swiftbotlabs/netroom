@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.vite/
+.wrangler/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+dev/artifacts/
+dev/cache/
+deployments/local.json
+deployments/roundtrip.local.json
+deployments/fork.json
+deployments/mainnetFork.json
+.env*
+.dev.vars
+*.key
+*.log
+.DS_Store
+
+# A recorded run whose results are not read yet. It holds a throwaway key.
+deployments/*.unread.json
