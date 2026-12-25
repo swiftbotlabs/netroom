@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Every job only reads the code. None of them has a secret, so none can deploy or spend anything.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22.24.0
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.5.1
+          cache: false
+      - name: Install the libraries
+        working-directory: contracts
+        run: |
+          # The lock file names forge-std by its ssh address, and this machine has no ssh key.
+          git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+          npm ci
+      - name: Test
+        working-directory: contracts
+        run: |
+          forge build
+          forge test
+      - name: The bytecode and ABI in scripts/ and app/ come from these contracts
+        run: |
+          node scripts/export-artifacts.mjs
+          git diff --exit-code --stat -- scripts/artifacts app/src/chain/abi.ts
+
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vite build
+
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  # Plays three whole rooms, from the first encrypted debt to the last payment, on a chain in this machine.
+  round-trip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            dev/package-lock.json
+            scripts/package-lock.json
+      - name: Install
+        run: |
+          npm ci --prefix dev
+          npm ci --prefix scripts
+      - name: Start the local chain
+        working-directory: dev
+        run: |
+          npx hardhat node > "$RUNNER_TEMP/chain.log" 2>&1 &
+          call() {
+            curl -s -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}" http://127.0.0.1:8545
+          }
+          # Ready once Zama's contracts are on it. This asks for the code of the ACL.
+          until call eth_getCode '["0x50157CFfD6bBFA2DECe204a89ec419c23ef5755D","latest"]' | grep -q '"0x[0-9a-f]\{4,\}'; do
+            sleep 1
+          done
+          # After a slow start the chain's clock stays a few seconds behind, and a permit dated after the last
+          # block is refused. So move the clock ahead.
+          call evm_increaseTime '[30]'
+        timeout-minutes: 3
+      - name: Deploy
+        run: node scripts/deploy.mjs local
+      - name: Play
+        run: node scripts/roundtrip.mjs local
+      - name: What the chain said
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP/chain.log"

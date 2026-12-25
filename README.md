@@ -1,0 +1,118 @@
+# Netroom
+
+**Firms that owe each other settle everything with one small payment each, without showing anyone their books.**
+
+Five firms in a supply chain owe each other eleven invoices, 37,860 dollars in all. Most of it runs in circles. If somebody
+could see every invoice, it would turn out that 3,130 dollars settle all of them. Nobody wants to be the one who shows theirs.
+
+In Netroom each firm enters what it owes, encrypted. A contract on BNB Smart Chain (BSC) adds up both sides for every firm without
+reading a single amount, collects one net payment, and pays everyone in one transaction. If one firm is short, everybody gets
+their money back. It is built on the [Zama Protocol](https://docs.zama.org/protocol) and runs on BSC testnet.
+
+<!-- live:start -->
+Not deployed yet.
+<!-- live:end -->
+
+## Try it
+
+Open the app and press **Try it**. No wallet is needed: it makes a throwaway one in your browser and pays its test gas. Four
+practice firms join you, and you play a whole room in about two minutes. Then press **Now with a firm that can't pay**.
+
+To use it with other people, press **Rooms** and enter their addresses. Anyone can look at a room at `/check/<number>` without
+a wallet and see exactly what a stranger sees.
+
+## Why it needs encryption
+
+Netting needs one sum over everybody's numbers, and nobody may see the others' numbers. So today it takes a clearing house that
+every member trusts with its customers, suppliers and prices. A public blockchain is worse: it shows them to everyone. A private
+transfer doesn't help either, because it hides one payment between two firms and cannot add up debts across five.
+
+Here the sum is done on encrypted numbers. Take the encryption away and there is no product left.
+
+## Does anybody need this?
+
+Netting between ordinary firms already works where one party may see everything. In Slovenia a public agency, AJPES, runs it every
+month: firms report whom they owe and how much, and the agency cancels out what it can. In 2025 that came to
+[57.9 million euros](https://www.ajpes.si/Bonitetne_storitve/Vecstranski_pobot/Porocila), 2.4% of the debts reported. In 2012, in the middle of a credit
+crunch, it was [683 million euros for 14,000 companies](https://www.mdpi.com/1911-8074/13/12/295). The largest banks do the same for
+currency trades through one company, CLS, which says this
+["shrinks funding requirements by over 96%"](https://www.cls-group.com/products/settlement/clssettlement/).
+
+Both depend on somebody in the middle who sees every debt that is netted. Netroom is for groups that have nobody like that. How
+much a room saves depends on how much of its debt runs in circles. Our example was made to show a room with many. We don't promise
+a number.
+
+We are not the first to work on private netting. [ARCHITECTURE.md](ARCHITECTURE.md#others-who-work-on-this) says who else does and
+how Netroom differs.
+
+## Who can read what
+
+| | The two firms it is between | Other members | Anyone else, us included |
+|---|---|---|---|
+| One debt | yes | no | no |
+| A firm's net amount, what it paid in and got out | only that firm | no | no |
+| Whether the room settled | yes | yes | only if the room publishes |
+| Who was short | after closing, if the reader itself was not | after closing, if the reader itself was not | no |
+| Total owed, total paid | only if the room publishes | only if the room publishes | only if the room publishes |
+| Who is in the room and when they act | public | public | public |
+
+The issuer of the token can see payments and balances, but no debt.
+
+[PRIVACY.md](PRIVACY.md) has the full table, fourteen things that can still give a firm away, and whom you have to trust. The tests
+try to open every value with every key and compare the result with that table.
+
+## How a room runs
+
+1. **Enter.** Each firm enters what it owes every other member, zeros included, encrypted in its own browser.
+2. **Agree.** Each firm reads the lines that are about it. Paying in means agreeing to exactly that version of the list.
+3. **Pay in.** Everybody makes one payment in cUSDC, a dollar token with encrypted amounts. A firm that is owed money pays in an encrypted zero, so that nobody can tell
+   payers from receivers.
+4. **Settle.** One transaction pays everyone: the net amounts if all payments were complete, refunds if not. The contract does not
+   learn which. If at least three firms are left, they can go on without the one that was short, and nobody has to enter anything
+   again.
+
+Paying in and settling need no decryption, so they work even while Zama's relayer is down. Entering debts and reading results need
+it. [ARCHITECTURE.md](ARCHITECTURE.md) explains the
+contract and the reasons behind it.
+
+## What is in here
+
+| Folder | |
+|---|---|
+| `contracts/` | `Netroom.sol`, the practice firms, and the Foundry tests |
+| `app/` | The web app (React, Vite, Zama's SDK) |
+| `worker/` | Serves the app and hands out test BNB, with limits |
+| `scripts/` | Deploy, verify, play three rooms on a real chain, rehearse on a copy of one, write the evidence page |
+| `dev/` | A local chain with working encryption, for development |
+
+## Run it yourself
+
+You need Node 22.23.4 or newer and, for the contract tests, [Foundry](https://getfoundry.sh) 1.5.1. Start each line in the top
+folder, and leave the chain running in a terminal of its own.
+
+```bash
+# contract tests
+cd contracts && npm ci && forge test
+
+# a local chain with everything on it
+cd dev && npm ci && npx hardhat node            # leave this running
+cd scripts && npm ci && node deploy.mjs local && node roundtrip.mjs local
+cd app && npm ci && npm run dev                 # http://localhost:5173
+```
+
+[DEPLOY.md](DEPLOY.md) has the steps for BSC testnet.
+
+## Limits
+
+- It hides amounts and who owes whom. It does not hide that these firms are in a room together.
+- It settles debts that the members agree on. Each firm sees what the others say they owe it before it pays in. Netroom does not
+  prove that an invoice is real and does not decide disputes.
+- It moves the money. That the invoices count as paid afterwards is something the members have to agree on in a contract of their
+  own, whose hash can go into the room.
+- Until everyone has paid in, one member can stop a room. It cannot take or trap anyone's money.
+- Three to ten members per room.
+- No outside firm has audited the contract. It runs on a test network with test money.
+
+## License
+
+MIT
