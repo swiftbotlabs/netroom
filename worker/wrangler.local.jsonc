@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Only for `npm run dev`: the same Worker, with the app and the tap on the local chain in ../dev.
+  // It has no name of its own to deploy to. Use wrangler.jsonc for that.
+  "name": "netroom-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "send_metrics": false,
+  "dev": { "ip": "127.0.0.1", "port": 8787 },
+  "assets": { "directory": ".local/dist", "binding": "ASSETS", "not_found_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "TAP", "class_name": "GasTap" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GasTap"] }],
+  "vars": {
+    // The last of the test keys that every Hardhat node prints when it starts. It is public.
+    "GAS_KEY": "0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6",
+    "CHAIN_ID": "31337",
+    "RPC_URLS": "http://127.0.0.1:8545",
+    "DRIP_BNB": "0.004",
+    "ENOUGH_BNB": "0.002",
+    "RESERVE_BNB": "0.01",
+    "DRIPS_PER_ADDRESS": "3",
+    "DRIPS_PER_IP_PER_DAY": "6",
+    "DRIPS_PER_DAY": "300"
+  }
+}

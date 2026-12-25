@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "netroom",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Our own error lines, but not a record of every request: that would hold visitors' network addresses.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "assets": {
+    // Made by `npm run build`, together with the `_headers` file.
+    "directory": "../app/dist",
+    "binding": "ASSETS",
+    // Pages such as /room/1 are answered by src/index.ts, so that a missing file is still a 404.
+    "not_found_handling": "none"
+  },
+  "durable_objects": { "bindings": [{ "name": "TAP", "class_name": "GasTap" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GasTap"] }],
+  // The key of the tap's wallet is a secret and not listed here: npx wrangler secret put GAS_KEY
+  "vars": {
+    "CHAIN_ID": "97",
+    "RPC_URLS": "https://bsc-testnet-rpc.publicnode.com,https://bsc-testnet.bnbchain.org,https://97.rpc.thirdweb.com",
+    "DRIP_BNB": "0.004",
+    "ENOUGH_BNB": "0.002",
+    "RESERVE_BNB": "0.01",
+    "DRIPS_PER_ADDRESS": "3",
+    "DRIPS_PER_IP_PER_DAY": "6",
+    "DRIPS_PER_DAY": "300"
+  }
+}

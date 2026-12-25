@@ -1,0 +1,30 @@
+{
+  "name": "netroom-worker",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Serves the app and gives guest wallets a little test BNB",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "build": "npm --prefix ../app run build && node scripts/write-headers.ts ../app/dist",
+    "build:local": "cd ../app && npx vite build --mode devchain --outDir ../worker/.local/dist --emptyOutDir && cd ../worker && node scripts/write-headers.ts .local/dist http://127.0.0.1:8545",
+    "deploy": "npm run build && wrangler deploy",
+    "dev": "npm run build:local && wrangler dev --config wrangler.local.jsonc",
+    "test": "vitest run",
+    "test:site": "node e2e/site.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "2.58.14"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "^22.0.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}
