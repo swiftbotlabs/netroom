@@ -1,0 +1,18 @@
+{
+  "name": "netroom-scripts",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "artifacts": "node export-artifacts.mjs",
+    "deploy": "node deploy.mjs",
+    "verify": "node verify.mjs",
+    "roundtrip": "node roundtrip.mjs",
+    "evidence": "node evidence.mjs",
+    "rehearse": "node rehearse.mjs"
+  },
+  "dependencies": {
+    "@zama-fhe/sdk": "3.10.0",
+    "viem": "2.58.14"
+  }
+}
