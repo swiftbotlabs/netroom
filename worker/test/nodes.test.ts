@@ -79,6 +79,16 @@ describe('which answers are worth the next node', () => {
     }
   });
 
+  it('keeps a node-side message that mentions gas or a chain id from reading as a verdict', () => {
+    // The words that end an attempt have to be the transaction's own. A node saying "chain id 97" or "gas limit
+    // reached" about itself used to match, and a node that is down then stopped the whole play.
+    expect(shouldThrow(fromNode(-32000, 'node is busy: gas limit reached for this endpoint'))).toBe(false);
+    expect(shouldThrow(fromNode(-32603, 'chain id 97 node temporarily unavailable'))).toBe(false);
+    // and the real ones still do
+    expect(shouldThrow(fromNode(-32000, 'tx exceeds block gas limit'))).toBe(true);
+    expect(shouldThrow(fromNode(-32000, 'invalid chain id for signer'))).toBe(true);
+  });
+
   it('is the same file in the app and in the worker', () => {
     // Both talk to the same nodes; a copy that drifts would make the site and the tap disagree.
     expect(appCopy.shouldThrow.toString()).toBe(shouldThrow.toString());

@@ -1,4 +1,4 @@
-import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from 'viem';
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, RpcRequestError, TimeoutError, UserRejectedRequestError } from 'viem';
 import { LOCAL } from './config';
 
 /** What the contracts say when they refuse, in words a member can act on. */
@@ -37,6 +37,12 @@ export interface Problem {
   cancelled?: boolean;
 }
 
+/** Said in the same words wherever we notice it: our own nodes, not Zama's service and not the transaction. */
+const NO_NODE_ANSWERED: Problem = {
+  title: 'No test-network node answered.',
+  detail: 'The BSC testnet nodes this page uses are not answering. Please try again in a few minutes.',
+};
+
 export function explain(error: unknown): Problem {
   if (LOCAL) console.warn('explain', error, (error as { cause?: unknown })?.cause);
   if (error instanceof BaseError) {
@@ -48,14 +54,17 @@ export function explain(error: unknown): Problem {
       return { title: 'This wallet has no test BNB for the network fee.', detail: error.shortMessage };
     }
     if (/nonce/i.test(error.message)) return { title: 'The network is catching up. Please try again.', detail: error.shortMessage };
+    // Every node refused the connection or timed out, and none of them answered at all: that is the network this
+    // page talks to, not Zama's service and not the transaction.
+    const reached = error.walk((e) => e instanceof RpcRequestError);
+    const unreachable = error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError);
+    if (!reached && unreachable) return NO_NODE_ANSWERED;
     return { title: 'The network refused this step.', detail: error.shortMessage };
   }
   const message = error instanceof Error ? error.message : String(error);
   const code = (error as { code?: string })?.code ?? '';
   // A node of ours being unreachable is not an outage of Zama's service, and used to be reported as one.
-  if (code === 'NO_NODE') {
-    return { title: 'No test-network node answered.', detail: 'The BSC testnet nodes this page uses are not answering. Please try again in a few minutes.' };
-  }
+  if (code === 'NO_NODE') return NO_NODE_ANSWERED;
   if (code === 'SIGNING_REJECTED') return { title: 'Cancelled in your wallet.', cancelled: true };
   const reading = /DECRYPT|PROPAGAT/.test(code) || /decrypt|readiness|ciphertext|gateway/i.test(message);
   if (reading || /RELAYER|ENCRYPTION/.test(code) || /relayer|timed? ?out/i.test(message)) {

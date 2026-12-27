@@ -20,7 +20,7 @@ const ALREADY_SENT = /already known|known transaction|already imported|transacti
 
 /** About the transaction, and true wherever it is sent: no other node will answer differently. */
 const FINAL =
-  /nonce too low|nonce too high|invalid nonce|already used nonce|insufficient funds|insufficient balance|intrinsic gas too low|gas limit|exceeds block gas|oversized data|replacement transaction underpriced|transaction underpriced|invalid sender|invalid signature|chain ?id|user rejected|user denied/i;
+  /nonce too low|nonce too high|invalid nonce|already used nonce|insufficient funds|insufficient balance|intrinsic gas too low|exceeds block gas|gas limit (is )?(too|exceeds)|oversized data|replacement transaction underpriced|transaction underpriced|invalid sender|invalid signature|does not match the target chain|invalid chain id|chain id mismatch|user rejected|user denied/i;
 
 function text(error: unknown): string {
   // Not `error.message`: viem writes the request into it, and "eth_chainId" or a gas limit in there would read like
