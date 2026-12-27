@@ -10,7 +10,14 @@ reading a single amount, collects one net payment, and pays everyone in one tran
 their money back. It is built on the [Zama Protocol](https://docs.zama.org/protocol) and runs on BSC testnet.
 
 <!-- live:start -->
-Not deployed yet.
+| | |
+|---|---|
+| Netroom | [`0xa0f97408e3bf36cd06d5461a7dfde6b964677804`](https://testnet.bscscan.com/address/0xa0f97408e3bf36cd06d5461a7dfde6b964677804) |
+| PracticeDesk (test firms) | [`0x4fa7a6d7efdbe9646a7b5324224cb0ea627ce0b5`](https://testnet.bscscan.com/address/0x4fa7a6d7efdbe9646a7b5324224cb0ea627ce0b5) |
+| Settles in | Zama's cUSDCMock [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
+| A recorded run | room 1: 38,547 owed, 4,528 paid, [0x74472194…](https://testnet.bscscan.com/tx/0x74472194efad0526196c09b0d23083a5c3329ceee0115751b87676f999c4ef04) |
+
+Every transaction of the recorded run is in [EVIDENCE.md](EVIDENCE.md).
 <!-- live:end -->
 
 ## Try it

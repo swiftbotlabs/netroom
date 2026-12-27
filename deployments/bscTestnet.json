@@ -1,0 +1,30 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "netroom": "0xa0f97408e3bf36cd06d5461a7dfde6b964677804",
+  "practiceDesk": "0x4fa7a6d7efdbe9646a7b5324224cb0ea627ce0b5",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "usdc": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "deployedAt": "2026-12-25T05:38:34.566Z",
+  "deployer": "0x5388a8AFf965c6e30338d0eF1A457FB3a83A16c8",
+  "steps": [
+    {
+      "step": "deploy Netroom",
+      "hash": "0x5eead2f7a62d37b7f981cb5170167d5b6f667e1f85de3f8c8bbc6cb3c83287d6",
+      "gas": 3666072,
+      "block": 150480566
+    },
+    {
+      "step": "deploy PracticeDesk",
+      "hash": "0x3faae7f4f27d612c961650105ddb8d0e5fa54358956792edf3130b1683bf1ce8",
+      "gas": 6209973,
+      "block": 150480578
+    },
+    {
+      "step": "refill practice desk",
+      "hash": "0x83baa5e3b42a6b30bf7d8d77fc2ab782d1e5665ae7ff21129bfa90304fe511ed",
+      "gas": 1615656,
+      "block": 150480589
+    }
+  ]
+}

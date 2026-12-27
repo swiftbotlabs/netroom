@@ -1,0 +1,260 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "netroom": "0xa0f97408e3bf36cd06d5461a7dfde6b964677804",
+  "practiceDesk": "0x4fa7a6d7efdbe9646a7b5324224cb0ea627ce0b5",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "playedAt": "2026-12-25T05:39:58.097Z",
+  "visitor": "0x5ae1CD0a6AF83D855286959e428d0E3183e7F575",
+  "names": [
+    "You",
+    "Alder Mills",
+    "Birch Freight",
+    "Cedar Packaging",
+    "Dune Retail"
+  ],
+  "slowest": {
+    "encrypt my row": 9875,
+    "read my own values": 13041,
+    "public totals": 7456
+  },
+  "rooms": [
+    {
+      "roomId": "1",
+      "log": [
+        {
+          "step": "start practice room",
+          "hash": "0x410cb0768b0c78dab8c7af67e26fa02e0f41bf1d6a50e6523ffcfcd477e12111",
+          "gas": 4355146,
+          "block": 150480653
+        },
+        {
+          "step": "submit my row",
+          "hash": "0x30963f5ba44a2fbcb21c95b57dcbf3d4e1173e2aadbc026e462b9b2ad325ae10",
+          "gas": 860529,
+          "block": 150480678
+        },
+        {
+          "step": "let Netroom collect",
+          "hash": "0xb0c0a7517b8b77f16503c7e55199ffb702391509ac9e62f35b67cf886f4adfa1",
+          "gas": 51210,
+          "block": 150480681
+        },
+        {
+          "step": "agree and pay in",
+          "hash": "0x1fee5dcb36d2fb09a19c93524185462d88ae3db22f52dd03e5761b4577f768f6",
+          "gas": 934002,
+          "block": 150480693
+        },
+        {
+          "step": "practice firms pay in",
+          "hash": "0xb5e265574a37fa08c026fe0e1dd18467aeefe182488557463f8b0af6f882d6a6",
+          "gas": 3707329,
+          "block": 150480704
+        },
+        {
+          "step": "settle",
+          "hash": "0x74472194efad0526196c09b0d23083a5c3329ceee0115751b87676f999c4ef04",
+          "gas": 2714756,
+          "block": 150480707
+        },
+        {
+          "step": "record the totals",
+          "hash": "0x527caaa9030b1232b9425b371d4dc381d5a678742af153c5ded17e360f098293",
+          "gas": 413701,
+          "block": 150480816
+        }
+      ],
+      "myRow": [
+        "3900000000",
+        "0",
+        "900000000",
+        "0"
+      ],
+      "owedToMe": [
+        "663000000",
+        "1579000000",
+        "0",
+        "4002000000"
+      ],
+      "myNet": "1444000000",
+      "settled": true,
+      "whoPaid": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "toPay": "0",
+      "toReceive": "1444000000",
+      "paidIn": "0",
+      "paidOut": "1444000000",
+      "totals": {
+        "settled": true,
+        "gross": "38547000000",
+        "net": "4528000000"
+      },
+      "handles": {
+        "settledOk": "0x001283840e321da0d4c58de3a3a3ad479c5c072ce6ff00000000000000610000",
+        "gross": "0x536ed7f868cf08807061ccfcb4dd6677ba19f37f02ff00000000000000610500",
+        "net": "0xfcf3abf75cdb89de5e95167ff552bb7cb9bce233b6ff00000000000000610500"
+      }
+    },
+    {
+      "roomId": "2",
+      "log": [
+        {
+          "step": "start practice room",
+          "hash": "0x5dd6f02d06940e7f8b4cf2fb04a9084c724ae6102ed61fc54dcc5586ef9866fc",
+          "gas": 4215243,
+          "block": 150480710
+        },
+        {
+          "step": "submit my row",
+          "hash": "0x7fdcf15988af057e3da4f31afc4dd2c5980d31bda3577ce1d5175e343beca39e",
+          "gas": 860505,
+          "block": 150480731
+        },
+        {
+          "step": "let Netroom collect",
+          "hash": "0x3cab9945e21cc38721cf679660fb821ec4fd44df133a18a9dfc9ebef13664526",
+          "gas": 34110,
+          "block": 150480734
+        },
+        {
+          "step": "agree and pay in",
+          "hash": "0x2e057664deedb988c4aa2f18030c6a09940f46fb9367e4e701d53a94deb6757a",
+          "gas": 908601,
+          "block": 150480737
+        },
+        {
+          "step": "practice firms pay in",
+          "hash": "0xf7092ea3996fc19edec5c17a570a854a7a821e7b15de122924d2f94ce883c768",
+          "gas": 3700701,
+          "block": 150480740
+        },
+        {
+          "step": "settle",
+          "hash": "0x9878d1cfdf8427c55482344a3e1a7d17cfa6dddc13356b5e64fe7e2fdc31190f",
+          "gas": 2714756,
+          "block": 150480751
+        },
+        {
+          "step": "record the totals",
+          "hash": "0x0a38d48c3ece023eb53cbe78d1e16665f16f29a6acbc56746e5432bbec1e0b52",
+          "gas": 393681,
+          "block": 150480874
+        }
+      ],
+      "myRow": [
+        "3900000000",
+        "0",
+        "900000000",
+        "0"
+      ],
+      "owedToMe": [
+        "0",
+        "1878000000",
+        "741000000",
+        "5199000000"
+      ],
+      "myNet": "3018000000",
+      "settled": false,
+      "whoPaid": [
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "toPay": "0",
+      "toReceive": "3018000000",
+      "paidIn": "0",
+      "paidOut": "0",
+      "totals": {
+        "settled": false,
+        "gross": "0",
+        "net": "0"
+      },
+      "handles": {
+        "settledOk": "0xb479ad4c338f08070a7d074dce49252d90cbe21729ff00000000000000610000",
+        "gross": "0xc3964c4f0b55aa630ef751437592e72ab1cd146c06ff00000000000000610500",
+        "net": "0x645ceeaa4ef11cbd3cdaae3a7083cfb38af7d4b6a6ff00000000000000610500"
+      }
+    },
+    {
+      "roomId": "3",
+      "log": [
+        {
+          "step": "run again without Dune",
+          "hash": "0x8f820ad0f9324b06a47205bd24508f8ebe58bf9885d71bafdc041d63e1d3adee",
+          "gas": 2102484,
+          "block": 150480754
+        },
+        {
+          "step": "let Netroom collect",
+          "hash": "0x63dbd3d41e1814cf973f600a4e3567495777c869cf13748ee2fe10407bcf137c",
+          "gas": 34110,
+          "block": 150480757
+        },
+        {
+          "step": "agree and pay in",
+          "hash": "0x8deb6e8cfff9fbfb864f22932f59f1311d62a388b727c22b1dae09fb0cc5cfc4",
+          "gas": 893261,
+          "block": 150480761
+        },
+        {
+          "step": "practice firms pay in",
+          "hash": "0xb0d341186f6dc8f92d796a92c3836453cce1fcb27162a548706c680e77f74de3",
+          "gas": 2809265,
+          "block": 150480772
+        },
+        {
+          "step": "settle",
+          "hash": "0xff9550aa51eaf26a003b325713991dba903c5a5b95cdf5ab53c1d16e405658fe",
+          "gas": 2227673,
+          "block": 150480783
+        },
+        {
+          "step": "record the totals",
+          "hash": "0xae208df8bda8521a141e60c11e9927f6327d80c39409e664e98b3553f7fafc20",
+          "gas": 413725,
+          "block": 150480900
+        }
+      ],
+      "myRow": [
+        "3900000000",
+        "0",
+        "900000000"
+      ],
+      "owedToMe": [
+        "0",
+        "1878000000",
+        "741000000"
+      ],
+      "myNet": "-2181000000",
+      "settled": true,
+      "whoPaid": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "toPay": "2181000000",
+      "toReceive": "0",
+      "paidIn": "2181000000",
+      "paidOut": "0",
+      "totals": {
+        "settled": true,
+        "gross": "25597000000",
+        "net": "6534000000"
+      },
+      "handles": {
+        "settledOk": "0xee2e5c80f73f4af234cf4bd84ff051b8d7d44a2128ff00000000000000610000",
+        "gross": "0xc72ce10a74fc3f32f416ac1dfc74848d73349872e5ff00000000000000610500",
+        "net": "0xcf109f2049661e70ff9409d6b989410acb3ed0fab6ff00000000000000610500"
+      }
+    }
+  ]
+}
