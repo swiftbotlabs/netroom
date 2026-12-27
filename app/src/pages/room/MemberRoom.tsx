@@ -63,7 +63,7 @@ export function MemberRoom({ room, seat, wallet, refresh }: Props) {
     }).then(() => void refresh()); // Also after a refusal, because then somebody else has moved.
 
   const publish = async (closed: Room) => {
-    const { values, proof } = await step("Reading the two totals from Zama's network, with proof", () => readPublic([closed.settledOk, closed.gross, closed.net]));
+    const { values, proof } = await step("Reading the two totals from Zama's network, with proof. This can take a few minutes", () => readPublic([closed.settledOk, closed.gross, closed.net]));
     await step('Storing the proven totals on chain', () => recordTotals(wallet, closed.id, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof));
     await refresh();
   };

@@ -152,7 +152,7 @@ export default function Practice() {
 
   const publish = useCallback(
     async (active: Wallet, closed: Room) => {
-      const { values, proof } = await step("Reading the two totals from Zama's network, with proof", () => readPublic([closed.settledOk, closed.gross, closed.net]));
+      const { values, proof } = await step("Reading the two totals from Zama's network, with proof. This can take a few minutes", () => readPublic([closed.settledOk, closed.gross, closed.net]));
       await step('Storing the proven totals on chain', () => recordTotals(active, closed.id, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof));
     },
     [step],

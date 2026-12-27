@@ -127,11 +127,41 @@ export async function readAsAuditor(wallet: Wallet, owner: Address, handles: Hex
   ) as Promise<ClearMap>;
 }
 
-/** Reads values that a room chose to publish, with the signatures that prove them. Needs no wallet. */
+/** How long we keep asking for a public value, and how long we wait between tries. */
+const TOTALS_PATIENCE = 5 * 60_000;
+const TOTALS_RETRY = 12_000;
+
+/** The relayer has not opened the value yet. Asking again a little later is what works; it is not an error of ours. */
+function notReadyYet(error: unknown): boolean {
+  const code = String((error as { code?: unknown })?.code ?? '');
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return /DECRYPT|PROPAGAT|RELAYER|TIMEOUT/i.test(code) || /readiness|not ready|timed? ?out|gateway|relayer/i.test(message);
+}
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/**
+ * Reads values that a room chose to publish, with the signatures that prove them. Needs no wallet. Asks again
+ * with a fresh request while the relayer is not ready.
+ *
+ * Measured on the live site on 2026-12-27: of eleven settled rooms, three showed no totals because one request
+ * timed out and the page stopped asking; a new request twenty seconds later read them at once each time. One
+ * request is therefore not enough to say the value cannot be read, and a visitor who sees nothing has no way to
+ * know that waiting would have been all it took.
+ */
 export async function readPublic(handles: Hex[]): Promise<{ values: Clear[]; proof: Hex }> {
-  const sdk = await sdkFor();
-  const { clearValues, decryptionProof } = await sdk.decryption.decryptPublicValues(handles);
-  return { values: handles.map((h) => clearValues[h] as Clear), proof: decryptionProof as Hex };
+  const until = Date.now() + TOTALS_PATIENCE;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const sdk = await sdkFor();
+      const { clearValues, decryptionProof } = await sdk.decryption.decryptPublicValues(handles);
+      return { values: handles.map((h) => clearValues[h] as Clear), proof: decryptionProof as Hex };
+    } catch (error) {
+      if (!notReadyYet(error) || Date.now() + TOTALS_RETRY >= until) throw error;
+      if (LOCAL) console.warn(`totals: attempt ${attempt} not ready, asking again`, error);
+      await wait(TOTALS_RETRY);
+    }
+  }
 }
 
 export async function giveView(wallet: Wallet, auditor: Address, until: Date) {
