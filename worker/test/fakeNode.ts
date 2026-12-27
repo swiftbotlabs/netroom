@@ -1,7 +1,7 @@
 import { keccak256, numberToHex, parseEther, parseTransaction, recoverTransactionAddress, type Hex } from 'viem';
 import { vi } from 'vitest';
 
-type Trouble = 'silent' | 'refuses' | 'takes it but says nothing';
+type Trouble = 'silent' | 'refuses' | 'txpool is full' | 'takes it but says nothing';
 
 /** Stands in for the two BSC testnet nodes in vitest.config.ts. */
 export class FakeNode {
@@ -27,6 +27,9 @@ export class FakeNode {
     if (trouble === 'silent') throw new TypeError('connection lost');
     if (method === 'eth_sendRawTransaction') {
       if (trouble === 'refuses') return Response.json({ jsonrpc: '2.0', id, error: { code: -32000, message: 'txpool is full' } });
+      // What a public BSC testnet node really answered on 2026-12-27: the code that means "transaction rejected",
+      // for a queue of its own that is at the cap.
+      if (trouble === 'txpool is full') return Response.json({ jsonrpc: '2.0', id, error: { code: -32003, message: 'txpool is full' } });
       const answer = await this.#take(params[0] as Hex);
       if (trouble) throw new TypeError('connection lost');
       return Response.json({ jsonrpc: '2.0', id, ...answer });

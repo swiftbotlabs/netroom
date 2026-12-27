@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "Serves the app and gives guest wallets a little test BNB",
   "engines": {
-    "node": ">=22.19"
+    "node": ">=22.24"
   },
   "scripts": {
     "build": "npm --prefix ../app run build && node scripts/write-headers.ts ../app/dist",

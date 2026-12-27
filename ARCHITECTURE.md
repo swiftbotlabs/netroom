@@ -128,6 +128,15 @@ test BNB with limits. It never sees an amount.
   [this survey](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.AFT.2023.12) gives an overview. In one design it describes, the
   members work out the result themselves, so that one of them can stall it with a wrong proposal. Here nobody works anything out:
   the contract does the sum, and all a member can do is not take part.
+- **[Nettle](https://www.hackquest.io/projects/Nettele)** ([site](https://nettle-orpin.vercel.app),
+  [source](https://github.com/JohnboscoE/nettle)) nets obligations between trading desks on the same chain and with
+  the same tools, and ran two rounds on BSC testnet on 21 December 2026. Read on 27 December 2026: its contract
+  refunds each member that paid in, by a confidential transfer of the encrypted amount, once a round reaches its
+  `Refunding` phase, and a round reaches that phase after its deadline has passed and somebody calls `expire`. Its
+  site describes one failure, two desks' books disagreeing: "the round fails and nothing moves". In the part of the
+  contract we could read we found no way to settle the same debts again without the member that did not pay, and
+  its pages do not mention one. Netroom's `settle` refunds everyone in the same call, without waiting for a
+  deadline, and `rerun` carries the agreed rows into a room without that member, so nobody enters anything again.
 - **FHE apps for splitting bills.** [FHESplit](https://taikai.network/ethrome/hackathons/2025/projects/cmgx06c9x01t1869716pd7hld/idea)
   encrypts the amounts, but lists who owes whom as public.
 

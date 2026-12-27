@@ -20,12 +20,12 @@
   // The key of the tap's wallet is a secret and not listed here: npx wrangler secret put GAS_KEY
   "vars": {
     "CHAIN_ID": "97",
-    "RPC_URLS": "https://bsc-testnet-rpc.publicnode.com,https://bsc-testnet.bnbchain.org,https://97.rpc.thirdweb.com",
+    "RPC_URLS": "https://bsc-testnet.bnbchain.org,https://bsc-testnet-rpc.publicnode.com,https://97.rpc.thirdweb.com",
     "DRIP_BNB": "0.004",
     "ENOUGH_BNB": "0.002",
     "RESERVE_BNB": "0.01",
     "DRIPS_PER_ADDRESS": "3",
-    "DRIPS_PER_IP_PER_DAY": "6",
+    "DRIPS_PER_IP_PER_DAY": "12",
     "DRIPS_PER_DAY": "300"
   }
 }

@@ -52,6 +52,10 @@ export function explain(error: unknown): Problem {
   }
   const message = error instanceof Error ? error.message : String(error);
   const code = (error as { code?: string })?.code ?? '';
+  // A node of ours being unreachable is not an outage of Zama's service, and used to be reported as one.
+  if (code === 'NO_NODE') {
+    return { title: 'No test-network node answered.', detail: 'The BSC testnet nodes this page uses are not answering. Please try again in a few minutes.' };
+  }
   if (code === 'SIGNING_REJECTED') return { title: 'Cancelled in your wallet.', cancelled: true };
   const reading = /DECRYPT|PROPAGAT/.test(code) || /decrypt|readiness|ciphertext|gateway/i.test(message);
   if (reading || /RELAYER|ENCRYPTION/.test(code) || /relayer|timed? ?out/i.test(message)) {

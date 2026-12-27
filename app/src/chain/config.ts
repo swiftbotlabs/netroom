@@ -24,10 +24,12 @@ export const deployment: Deployment | undefined =
 
 export const chain = LOCAL ? hardhat : defineChain({ ...bscTestnet, blockExplorers: { default: { name: 'BscScan', url: 'https://testnet.bscscan.com' } } });
 
-/** Tried in order. The first keeps about two hours of logs, the last keeps old ones too. */
+/** Tried in order; each one is offered the same signed transaction (see nodes.ts). */
+// bnbchain.org first: on 2026-12-27 publicnode's own txpool was at its cap and refused every send, and it also
+// serves no receipts for transactions a few days old.
 export const RPC_URLS = LOCAL
   ? ['http://127.0.0.1:8545']
-  : ['https://bsc-testnet-rpc.publicnode.com', 'https://bsc-testnet.bnbchain.org', 'https://97.rpc.thirdweb.com'];
+  : ['https://bsc-testnet.bnbchain.org', 'https://bsc-testnet-rpc.publicnode.com', 'https://97.rpc.thirdweb.com'];
 
 export const txUrl = (hash: string) => (LOCAL ? undefined : `https://testnet.bscscan.com/tx/${hash}`);
 export const addressUrl = (address: string) => (LOCAL ? undefined : `https://testnet.bscscan.com/address/${address}`);

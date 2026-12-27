@@ -81,7 +81,7 @@ They are in `wrangler.jsonc` under `vars`. Change one and run `npm run deploy`.
 | `ENOUGH_BNB` | `0.002` | A wallet that holds this much gets nothing. Keep it equal to `ENOUGH_GAS` in `app/src/chain/gas.ts`. |
 | `RESERVE_BNB` | `0.01` | The tap never goes below this. |
 | `DRIPS_PER_ADDRESS` | `3` | For one wallet, ever. |
-| `DRIPS_PER_IP_PER_DAY` | `6` | For one internet connection. An office or a school often shares one. |
+| `DRIPS_PER_IP_PER_DAY` | `12` | For one internet connection. An office or a school often shares one. |
 | `DRIPS_PER_DAY` | `300` | For everybody together. A day starts at 00:00 UTC. |
 
 `GAS_KEY` is a secret and never belongs in this file. Without it the tap is off.

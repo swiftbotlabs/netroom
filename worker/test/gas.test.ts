@@ -159,21 +159,21 @@ describe('limits', () => {
     expect(node.sent.size).toBe(3);
   });
 
-  it('gives one network six drips a day', async () => {
-    for (let i = 0; i < 6; ++i) expect((await ask(visitor(i))).status).toBe(200);
-    const seventh = await ask(visitor(6));
-    expect(seventh).toMatchObject({ status: 429, error: SAY.ipLimit });
-    expect(seventh.headers.get('Retry-After')).toBe(String(14 * 3600));
-    expect((await ask(visitor(6), { ip: '203.0.113.8' })).status).toBe(200);
+  it('gives one network twelve drips a day', async () => {
+    for (let i = 0; i < 12; ++i) expect((await ask(visitor(i))).status).toBe(200);
+    const thirteenth = await ask(visitor(12));
+    expect(thirteenth).toMatchObject({ status: 429, error: SAY.ipLimit });
+    expect(thirteenth.headers.get('Retry-After')).toBe(String(14 * 3600));
+    expect((await ask(visitor(12), { ip: '203.0.113.8' })).status).toBe(200);
     vi.setSystemTime(new Date('2027-01-06T00:00:01Z'));
-    expect((await ask(visitor(7))).status).toBe(200);
+    expect((await ask(visitor(13))).status).toBe(200);
     expect(await health()).toMatchObject({ dripsToday: 1 });
   });
 
   it('treats one IPv6 connection as one network', async () => {
-    for (let i = 0; i < 6; ++i) expect((await ask(visitor(i), { ip: `2001:db8:1:2::${i}` })).status).toBe(200);
-    expect((await ask(visitor(6), { ip: '2001:db8:1:2:ffff:1:2:3' })).status).toBe(429);
-    expect((await ask(visitor(6), { ip: '2001:db8:1:3::1' })).status).toBe(200);
+    for (let i = 0; i < 12; ++i) expect((await ask(visitor(i), { ip: `2001:db8:1:2::${i}` })).status).toBe(200);
+    expect((await ask(visitor(12), { ip: '2001:db8:1:2:ffff:1:2:3' })).status).toBe(429);
+    expect((await ask(visitor(12), { ip: '2001:db8:1:3::1' })).status).toBe(200);
   });
 
   it('stops for the day at the total', async () => {
@@ -184,9 +184,9 @@ describe('limits', () => {
   });
 
   it('asks the nodes nothing once a limit is reached', async () => {
-    for (let i = 0; i < 6; ++i) await ask(visitor(i));
+    for (let i = 0; i < 12; ++i) await ask(visitor(i));
     const before = node.calls;
-    await ask(visitor(6));
+    await ask(visitor(12));
     expect(node.calls).toBe(before);
   });
 });
@@ -242,6 +242,15 @@ describe('trouble', () => {
     expect(await health()).toMatchObject({ dripsToday: 0 });
     node.trouble = {};
     expect((await ask(visitor(1))).status).toBe(200);
+  });
+
+  it('gives out a drip when a node answers that its own queue is full', async () => {
+    // -32003 is the code for a rejected transaction, and a full txpool uses it: node-b has to be asked.
+    node.trouble = { 'node-a.test': 'txpool is full' };
+    const answer = await ask(visitor(1));
+    expect(answer.status).toBe(200);
+    expect(node.sent.has(answer.hash as `0x${string}`)).toBe(true);
+    expect(await health()).toMatchObject({ dripsToday: 1 });
   });
 
   it('counts a drip when only the answer got lost', async () => {

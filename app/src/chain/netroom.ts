@@ -1,6 +1,7 @@
-import { parseEventLogs, zeroHash, type Abi, type Address, type Hex, type TransactionReceipt } from 'viem';
+import { encodeFunctionData, keccak256, parseEventLogs, zeroHash, type Abi, type Address, type Hex, type TransactionReceipt } from 'viem';
 import { netroomAbi, practiceDeskAbi, tokenAbi, usdcAbi } from './abi';
 import { chain, deployment } from './config';
+import { alreadySent } from './nodes';
 import { publicClient, type Wallet } from './wallet';
 
 export type Stage = 'open' | 'closed' | 'unwound';
@@ -173,11 +174,40 @@ function roomy(estimate: bigint, functionName: string) {
   return limit < GAS_CAP ? limit : GAS_CAP;
 }
 
+
+/**
+ * Signs the call once and hands those exact bytes to the nodes.
+ *
+ * A guest wallet signs here, so a node with a full txpool can be passed over (wallet.ts `shouldThrow`) and the
+ * next node is offered the same signed transaction rather than a new one. If that node answers that it knows the
+ * transaction already, it is sent: the hash is the hash of the bytes we signed, whoever took them. An installed
+ * wallet keeps signing and sending through its own node, which is the only thing it allows.
+ */
+async function handOver(
+  wallet: Wallet,
+  ready: Record<string, unknown>,
+  request: { address: Address; abi: Abi | readonly unknown[]; functionName: string; args?: readonly unknown[] },
+  gas: bigint,
+): Promise<Hex> {
+  if (wallet.kind !== 'guest') return wallet.client.writeContract({ ...ready, gas } as never);
+  const account = wallet.client.account!;
+  const data = encodeFunctionData({ abi: request.abi as Abi, functionName: request.functionName, args: request.args as readonly unknown[] });
+  const prepared = await publicClient.prepareTransactionRequest({ account, chain, to: request.address, data, gas } as never);
+  const raw = (await wallet.client.signTransaction({ ...(prepared as object), account, chain } as never)) as Hex;
+  const hash = keccak256(raw);
+  try {
+    await publicClient.sendRawTransaction({ serializedTransaction: raw });
+  } catch (error) {
+    if (!alreadySent(error)) throw error;
+  }
+  return hash;
+}
+
 async function send(wallet: Wallet, request: { address: Address; abi: Abi | readonly unknown[]; functionName: string; args?: readonly unknown[] }): Promise<TransactionReceipt> {
   // Simulating first turns a revert into a readable reason before anything is signed or paid for.
   const { request: ready } = await publicClient.simulateContract({ account: wallet.client.account!, chain, ...request } as never);
   const estimate = await publicClient.estimateContractGas({ account: wallet.client.account!, ...request } as never);
-  const hash = await wallet.client.writeContract({ ...(ready as object), gas: roomy(estimate, request.functionName) } as never);
+  const hash = await handOver(wallet, ready as Record<string, unknown>, request, roomy(estimate, request.functionName));
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
   if (receipt.status !== 'success') throw new Refused(`The transaction was included but failed: ${hash}`);
   return receipt;

@@ -13,6 +13,7 @@ import {
 } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { chain, LOCAL, RPC_URLS } from './config';
+import { shouldThrow } from './nodes';
 
 export interface Wallet {
   /** `guest`: a throwaway key kept in this browser. `browser`: an installed wallet such as MetaMask. */
@@ -22,10 +23,49 @@ export interface Wallet {
   client: WalletClient;
 }
 
-const transport = fallback(
+// `shouldThrow`: a node that has no room for a transaction is passed over for the next one, which is offered the
+// same signed bytes; anything the transaction itself is refused for still stops here. Without it one full txpool
+// on the first node ends every play.
+export const transport = fallback(
   RPC_URLS.map((url) => http(url, { retryCount: 2, timeout: 15_000 })),
-  { rank: false },
+  { rank: false, shouldThrow },
 );
+
+/**
+ * The first node that answers, for the one caller that cannot take a list: Zama's SDK is given a single RPC URL.
+ * Asking each node in turn for its chain id costs one small request and keeps a node whose queue is full, or
+ * which has stopped answering, from looking to a visitor like an outage of Zama's own service.
+ */
+let picked: Promise<string> | undefined;
+export function nodeUrl(): Promise<string> {
+  picked ??= (async () => {
+    for (const url of RPC_URLS) {
+      try {
+        const answer = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] }),
+          signal: AbortSignal.timeout(4_000),
+        });
+        const body = (await answer.json()) as { result?: string };
+        if (answer.ok && Number(body.result) === chain.id) return url;
+      } catch {
+        // the next one
+      }
+    }
+    throw new NoNodeAnswered();
+  })();
+  picked.catch(() => (picked = undefined));
+  return picked;
+}
+
+/** No BSC testnet node answered. Said in those words, because it is not Zama's service that is down. */
+export class NoNodeAnswered extends Error {
+  readonly code = 'NO_NODE';
+  constructor() {
+    super('No BSC testnet node answered. The network, not Zama, is the problem.');
+  }
+}
 
 export const publicClient: PublicClient = createPublicClient({
   chain,

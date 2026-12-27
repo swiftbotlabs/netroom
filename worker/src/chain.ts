@@ -10,6 +10,7 @@ import {
   type PublicClient,
 } from 'viem';
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
+import { alreadySent as nodeAlreadySent, shouldThrow } from './nodes';
 import type { Settings } from './settings';
 
 /** A plain transfer. A contract that wants to run code when it is paid does not get to use our gas for it. */
@@ -37,7 +38,7 @@ export class TapWallet {
     this.address = this.#account.address;
     const transports = settings.rpcUrls.map((url) => http(url, { retryCount: 0, timeout: 4_000 }));
     this.#nodes = transports.map((transport) => createPublicClient({ transport }));
-    this.#reader = createPublicClient({ transport: fallback(transports, { retryCount: 0 }) });
+    this.#reader = createPublicClient({ transport: fallback(transports, { retryCount: 0, shouldThrow }) });
   }
 
   balance(address: Address) {
@@ -97,7 +98,8 @@ export class TapWallet {
 }
 
 function alreadyKnown(error: unknown) {
-  return error instanceof BaseError && /already known|known transaction|already imported/i.test(error.message);
+  // One list for the whole project, in nodes.ts: a node that answers "already known" has the transfer.
+  return nodeAlreadySent(error);
 }
 
 /** Enough to find the fault. The full error of a node call contains the whole request. */

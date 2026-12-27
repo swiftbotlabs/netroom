@@ -1,9 +1,9 @@
 // The only file that talks to Zama's SDK. It is loaded on demand, because it is large and the landing
 // page does not need it.
-import { createWalletClient, http, parseAbi, type Address, type Hex } from 'viem';
+import { createWalletClient, parseAbi, type Address, type Hex } from 'viem';
 import type { ZamaSDK } from '@zama-fhe/sdk';
-import { chain, deployment, LOCAL, RPC_URLS } from './config';
-import { publicClient, type Wallet } from './wallet';
+import { chain, deployment, LOCAL } from './config';
+import { nodeUrl, publicClient, transport, type Wallet } from './wallet';
 
 /** How long to wait for Zama's relayer before telling the visitor that it is not answering. */
 const RELAYER_PATIENCE = 60_000;
@@ -17,7 +17,7 @@ async function build(wallet?: Wallet): Promise<ZamaSDK> {
     import('@zama-fhe/sdk/chains'),
   ]);
   // The SDK insists on a wallet client. For a visitor without a wallet it gets one that has no account.
-  const walletClient = wallet?.client ?? createWalletClient({ chain, transport: http(RPC_URLS[0]) });
+  const walletClient = wallet?.client ?? createWalletClient({ chain, transport });
   const clients = { publicClient, walletClient };
   // Different versions of viem's types don't always line up between packages; the objects do.
   const make = (options: object) => new ZamaSDK(createConfig({ ...clients, ...options } as never));
@@ -42,7 +42,8 @@ async function build(wallet?: Wallet): Promise<ZamaSDK> {
   }
 
   const { web } = await import('@zama-fhe/sdk/web');
-  const bsc = { ...bscTestnet, network: RPC_URLS[0] };
+  // The SDK takes one URL, so it gets the first node that answers rather than the first in the list.
+  const bsc = { ...bscTestnet, network: await nodeUrl() };
   return make({ chains: [bsc], relayers: { [bsc.id]: web({ timeout: RELAYER_PATIENCE }) } });
 }
 
