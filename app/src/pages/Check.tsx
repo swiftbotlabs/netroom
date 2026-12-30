@@ -253,8 +253,11 @@ interface Answer {
 
 type Mark = 'later' | 'now' | 'done' | 'failed';
 
-async function askZama(room: Room): Promise<Answer> {
-  const { values, proof } = await readPublic([room.settledOk, room.gross, room.net]);
+/** With a proof on the chain there is another way to check, so we don't keep a visitor waiting for Zama's network. */
+const PATIENCE_WITH_STORED_PROOF = 15_000;
+
+async function askZama(room: Room, stored?: boolean): Promise<Answer> {
+  const { values, proof } = await readPublic([room.settledOk, room.gross, room.net], stored ? PATIENCE_WITH_STORED_PROOF : undefined);
   return { totals: { settled: Boolean(values[0]), gross: BigInt(values[1]), net: BigInt(values[2]) }, proof, source: 'zama' };
 }
 
@@ -317,7 +320,7 @@ function ProofSteps({ room, history }: { room: Room; history?: History }) {
       </p>
       {!signed && (
         <div className="actions">
-          <button className="button" disabled={Boolean(busy)} onClick={() => void run(() => askZama(room))}>
+          <button className="button" disabled={Boolean(busy)} onClick={() => void run(() => askZama(room, hasStoredProof))}>
             <Busy busy={busy === 'check'} label="Checking…">
               Check the totals
             </Busy>
@@ -340,7 +343,7 @@ function ProofSteps({ room, history }: { room: Room; history?: History }) {
             ) : (
               <p className="small">{busy ? "Asking Zama's network. This can take a few seconds." : "Zama's network opens them for anyone and signs the answer."}</p>
             )}
-            {!answer && <ProblemNote problem={problem} onRetry={() => void run(() => askZama(room))} />}
+            {!answer && <ProblemNote problem={problem} onRetry={() => void run(() => askZama(room, hasStoredProof))} />}
             {!answer && problem && history && hasStoredProof && (
               <div className="actions">
                 <button className="button plain" disabled={Boolean(busy)} onClick={() => void run(() => askChain(history))}>
@@ -360,7 +363,7 @@ function ProofSteps({ room, history }: { room: Room; history?: History }) {
             ) : (
               <p className="small">Zama's verifier contract knows who may sign. It accepts a value only with their signatures.</p>
             )}
-            {answer && signed === undefined && <ProblemNote problem={problem} onRetry={() => void run(() => askZama(room))} />}
+            {answer && signed === undefined && <ProblemNote problem={problem} onRetry={() => void run(() => askZama(room, hasStoredProof))} />}
           </ProofLine>
           <ProofLine n={3} mark={sameMark} title="Compare with what Netroom stored">
             {!room.totals ? (
