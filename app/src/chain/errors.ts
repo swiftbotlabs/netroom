@@ -66,6 +66,9 @@ export function explain(error: unknown): Problem {
   // A node of ours being unreachable is not an outage of Zama's service, and used to be reported as one.
   if (code === 'NO_NODE') return NO_NODE_ANSWERED;
   if (code === 'SIGNING_REJECTED') return { title: 'Cancelled in your wallet.', cancelled: true };
+  // The settlement is in, but the node we read hasn't caught up to its block, so the sealed totals aren't there yet.
+  // This is the chain catching up, not Zama — never name Zama here.
+  if (code === 'CHAIN_LAG') return { title: 'The settlement is still showing up on the network.', detail: 'Everyone has been paid. The two totals appear as soon as the network catches up; the page keeps trying.' };
   const reading = /DECRYPT|PROPAGAT/.test(code) || /decrypt|readiness|ciphertext|gateway/i.test(message);
   if (reading || /RELAYER|ENCRYPTION/.test(code) || /relayer|timed? ?out/i.test(message)) {
     return {
@@ -75,6 +78,13 @@ export function explain(error: unknown): Problem {
         : 'Nothing was sent. Please try again in a few minutes.',
       relayer: true,
     };
+  }
+  // The gas tap's own sentences (worker SAY) are already plain: lead with what happened and keep "try again tomorrow /
+  // use your own wallet with test BNB" as the detail, so a visitor — or a judge behind a shared office address whose
+  // day's free test gas is used up — sees it clearly instead of a bare "That did not work."
+  if (/test BNB/i.test(message)) {
+    const [first, ...rest] = message.split(/(?<=\.)\s+/);
+    return { title: first, detail: rest.join(' ') || undefined };
   }
   return { title: 'That did not work.', detail: message.slice(0, 200) };
 }

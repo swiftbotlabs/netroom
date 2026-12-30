@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { encryptAmounts, readPublic } from '../../chain/fhe';
-import { fund, letNetroomCollect, mayCollect, practiceFirmsPay, recordTotals, settle, submitRow, type Room } from '../../chain/netroom';
+import { useEffect, useRef, useState } from 'react';
+import { encryptAmounts, publishTotals } from '../../chain/fhe';
+import { fund, letNetroomCollect, mayCollect, practiceFirmsPay, recordTotals, sealedTotals, settle, submitRow, type Room } from '../../chain/netroom';
 import type { Wallet } from '../../chain/wallet';
 import { useSession } from '../../lib/session';
 import { Amount, Busy, ProblemNote, Segments } from '../../ui/bits';
@@ -62,19 +62,53 @@ export function MemberRoom({ room, seat, wallet, refresh }: Props) {
       await refresh();
     }).then(() => void refresh()); // Also after a refusal, because then somebody else has moved.
 
-  const publish = async (closed: Room) => {
-    const { values, proof } = await step("Reading the two totals from Zama's network, with proof. This can take a few minutes", () => readPublic([closed.settledOk, closed.gross, closed.net]));
-    await step('Storing the proven totals on chain', () => recordTotals(wallet, closed.id, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof));
+  const publish = async (roomId: bigint, settleBlock: bigint) => {
+    // Read the sealed totals only from a node that already has the settle block, re-reading on every attempt, so we
+    // never ask Zama with the pre-settle gross/net a behind node returns (settle overwrites those handles).
+    const { values, proof } = await step("Reading the two totals from Zama's network, with proof. This can take a minute", () => publishTotals(() => sealedTotals(roomId, settleBlock)));
+    await step('Storing the proven totals on chain', () => recordTotals(wallet, roomId, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof));
     await refresh();
   };
 
   const close = () =>
     run('settle', async () => {
       await gas(wallet);
-      await step('Settling the room in one transaction', () => settle(wallet, room.id));
+      const receipt = await step('Settling the room in one transaction', () => settle(wallet, room.id));
       const closed = await refresh();
-      if (closed?.publishTotals && !closed.totals) await publish(closed);
+      if (closed?.publishTotals && !closed.totals) await publish(room.id, receipt.blockNumber);
     });
+
+  // Keep asking for the totals in the background, slowly, while the room is closed and they are not stored yet. A
+  // member whose relayer was slow (or who closed the tab mid-wait) then gets the totals without a reload or a click.
+  // Quiet: it does not touch the step log or the busy lock, and each try is a single bounded relayer request, so one
+  // silent request cannot stall it. It stops the moment the totals are recorded on chain.
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const BG_EVERY = 20_000;     // how often the background asks again
+  const BG_PATIENCE = 30_000;  // one bounded relayer request per try
+  useEffect(() => {
+    if (!(room.stage === 'closed' && room.publishTotals && !room.totals)) return;
+    const settleBlock = BigInt(room.closedBlock);
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      if (!stop && !busyRef.current) {
+        try {
+          // sealedTotals reads the handles only from a node past the settle block, so this never asks Zama with stale ones.
+          const { values, proof } = await publishTotals(() => sealedTotals(room.id, settleBlock), BG_PATIENCE);
+          if (!stop) {
+            await recordTotals(wallet, room.id, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof);
+            await refresh();
+            return; // the next render has room.totals, so this effect's condition is false and it won't reschedule
+          }
+        } catch { /* node not caught up yet, or someone else recorded them first — ask again later */ }
+      }
+      if (!stop) timer = setTimeout(tick, BG_EVERY);
+    };
+    timer = setTimeout(tick, BG_EVERY);
+    return () => { stop = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.stage, room.publishTotals, room.totals, room.id, room.closedBlock]);
 
   // ---- the page ------------------------------------------------------------------------------
 
@@ -150,14 +184,14 @@ export function MemberRoom({ room, seat, wallet, refresh }: Props) {
                 </Step>
 
                 <Step title="Done" state={stateOf(3)} n={4}>
-                  {current === 3 && <Outcome room={room} seat={seat} names={names} wallet={wallet} book={book} steps={steps} onPublish={() => void run('publish', () => publish(room))} />}
+                  {current === 3 && <Outcome room={room} seat={seat} names={names} wallet={wallet} book={book} steps={steps} onPublish={() => void run('publish', () => publish(room.id, BigInt(room.closedBlock)))} />}
                 </Step>
               </ol>
             </>
           )}
           <Log lines={steps.log} />
           <ProblemNote problem={steps.problem} />
-          {steps.problem?.relayer && room.stage === 'closed' && !room.totals && <p className="small muted">The room is closed and paid out. Only the public totals are still waiting.</p>}
+          {steps.problem?.relayer && room.stage === 'closed' && !room.totals && <p className="small muted">The room is closed and paid out. Only the public totals are still waiting — the page keeps asking and shows them as soon as Zama's relayer answers. You can leave this open or come back later.</p>}
           {live && phase !== 'ready' && (
             <div className="way-out small muted">
               <p>

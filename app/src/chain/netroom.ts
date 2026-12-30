@@ -107,6 +107,18 @@ export async function loadRoom(id: bigint): Promise<Room | undefined> {
   };
 }
 
+/** The settlement's own sealed-totals handles [settledOk, gross, net], read only from a node that already has the
+ *  settle block (room.closedBlock >= settleBlock). settle() OVERWRITES gross/net, so a node still behind it returns the
+ *  pre-settle handles (right settledOk, stale gross/net), which are not publicly decryptable. Throws CHAIN_LAG until a
+ *  caught-up node answers; call it afresh on every decrypt attempt so no loop holds stale handles. */
+export async function sealedTotals(id: bigint, settleBlock: bigint): Promise<Hex[]> {
+  const r = await publicClient.readContract({ ...netroom(), functionName: 'getRoom', args: [id] });
+  if (Number(r.stage) !== 2 || BigInt(r.closedBlock) < settleBlock) {
+    throw Object.assign(new Error('the settlement is not on this node yet'), { code: 'CHAIN_LAG' });
+  }
+  return [r.settledOk as Hex, r.gross as Hex, r.net as Hex];
+}
+
 /** Follows re-runs back to the first room, because the desk only knows the rooms it opened itself. */
 async function isPracticeRoom(id: bigint): Promise<boolean> {
   let room = id;

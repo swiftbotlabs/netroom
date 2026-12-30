@@ -5,6 +5,13 @@ import type { ZamaSDK } from '@zama-fhe/sdk';
 import { chain, deployment, LOCAL } from './config';
 import { nodeUrl, publicClient, transport, type Wallet } from './wallet';
 
+// Timestamped trace of the waiting path: entered / each poll / each relayer attempt / the cap firing / returned / threw.
+// On by default in devchain, and on live only with ?nrdebug=1 in the URL (so one instrumented run can be traced without
+// changing anything for normal visitors). It prints handles (public on-chain ids) and status only — never a decrypted
+// value, signature or key.
+const NRDEBUG = (() => { try { return LOCAL || /[?&]nrdebug=1\b/.test(globalThis.location?.search ?? ''); } catch { return LOCAL; } })();
+export const DBG = (...a: unknown[]) => { if (NRDEBUG) console.info('[NR]', new Date().toISOString().slice(11, 23), ...a); };
+
 /** How long to wait for Zama's relayer before telling the visitor that it is not answering. */
 const RELAYER_PATIENCE = 60_000;
 
@@ -94,7 +101,7 @@ async function patiently<T>(work: () => Promise<T>, tries = 4): Promise<T> {
 export type Clear = bigint | number | boolean;
 export type ClearMap = Record<Hex, Clear>;
 
-const isEmpty = (handle: Hex) => BigInt(handle) === 0n;
+export const isEmpty = (handle: Hex) => BigInt(handle) === 0n;
 
 /** One signature lets this browser read the wallet's own values on both contracts for 30 days. */
 export async function allowReading(wallet: Wallet) {
@@ -127,41 +134,100 @@ export async function readAsAuditor(wallet: Wallet, owner: Address, handles: Hex
   ) as Promise<ClearMap>;
 }
 
-/** How long we keep asking for a public value, and how long we wait between tries. */
-const TOTALS_PATIENCE = 5 * 60_000;
-const TOTALS_RETRY = 12_000;
+/** Reads values that a room chose to publish, with the signatures that prove them. Needs no wallet. */
+/** How long we keep asking for a public value, how long we wait between tries, and — important — how long any ONE
+ *  request gets before we give up on it and ask again. A silent request must not use up the whole patience: the
+ *  measured fix (see readPublic) is a fresh request about twenty seconds later, so one try is capped well under that. */
+export const TOTALS_PATIENCE = 2 * 60_000;   // a sensible cap; the background poller is the backstop beyond it
+export const TOTALS_RETRY = 3_000;           // snappy re-reads: catch a node catching up to the settle block, or a relayer briefly not ready
+// One request's cap. Zama's public-decrypt job can run ~30 s; a live round finished only 2.5 s after the old 25 s cut it
+// off, wasting a whole attempt. 40 s lets the SDK's own polling of the job finish, and PATIENCE still leaves room for 2+
+// full attempts ((40+3) * 2 < 120).
+export const TOTALS_TRY_TIMEOUT = 40_000;
 
-/** The relayer has not opened the value yet. Asking again a little later is what works; it is not an error of ours. */
+/** Retry-worthy: the relayer has not opened the value yet, OR a node is still behind the settle block (CHAIN_LAG) so we
+ *  do not yet have this settlement's handles. Asking again a little later is what works; it is not an error of ours. */
 function notReadyYet(error: unknown): boolean {
   const code = String((error as { code?: unknown })?.code ?? '');
   const message = error instanceof Error ? error.message : String(error ?? '');
-  return /DECRYPT|PROPAGAT|RELAYER|TIMEOUT/i.test(code) || /readiness|not ready|timed? ?out|gateway|relayer/i.test(message);
+  return /DECRYPT|PROPAGAT|RELAYER|TIMEOUT|CHAIN_LAG/i.test(code) || /readiness|not ready|timed? ?out|gateway|relayer/i.test(message);
 }
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /**
- * Reads values that a room chose to publish, with the signatures that prove them. Needs no wallet. Asks again
- * with a fresh request while the relayer is not ready.
+ * The two public totals, with their proof. Asks again with a fresh request while the relayer is not ready.
  *
  * Measured on the live site on 2026-12-27: of eleven settled rooms, three showed no totals because one request
  * timed out and the page stopped asking; a new request twenty seconds later read them at once each time. One
  * request is therefore not enough to say the value cannot be read, and a visitor who sees nothing has no way to
  * know that waiting would have been all it took.
  */
-export async function readPublic(handles: Hex[]): Promise<{ values: Clear[]; proof: Hex }> {
-  const until = Date.now() + TOTALS_PATIENCE;
+/**
+ * Ask a relayer read again and again while it answers "not ready", until it works or `patience` runs out. Two caps
+ * matter: each SINGLE request is given only `tryTimeout`, so one silent request can't use up the whole patience (the
+ * measured fix was a fresh request ~20 s later); and the whole thing gives up after `patience`. Exported for its test.
+ */
+export async function pollReady<T>(once: () => Promise<T>, patience: number = TOTALS_PATIENCE, tryTimeout: number = TOTALS_TRY_TIMEOUT, retry: number = TOTALS_RETRY): Promise<T> {
+  const until = Date.now() + patience;
   for (let attempt = 1; ; attempt++) {
+    const aStart = Date.now();
     try {
-      const sdk = await sdkFor();
-      const { clearValues, decryptionProof } = await sdk.decryption.decryptPublicValues(handles);
-      return { values: handles.map((h) => clearValues[h] as Clear), proof: decryptionProof as Hex };
+      DBG('pollReady attempt', attempt);
+      const r = await Promise.race([
+        once(),
+        wait(tryTimeout).then<never>(() => { throw Object.assign(new Error('the relayer did not answer this request in time'), { code: 'RELAYER_TIMEOUT' }); }),
+      ]);
+      DBG('pollReady OK attempt', attempt, 'after', Date.now() - aStart, 'ms');
+      return r;
     } catch (error) {
-      if (!notReadyYet(error) || Date.now() + TOTALS_RETRY >= until) throw error;
-      if (LOCAL) console.warn(`totals: attempt ${attempt} not ready, asking again`, error);
-      await wait(TOTALS_RETRY);
+      const nr = notReadyYet(error);
+      const code = (error as { code?: unknown })?.code;
+      DBG('pollReady catch attempt', attempt, 'after', Date.now() - aStart, 'ms', code === 'RELAYER_TIMEOUT' ? '[25s CAP FIRED]' : '', 'notReady=', nr, 'code=', String(code ?? ''), 'msg=', error instanceof Error ? error.message.slice(0, 80) : String(error).slice(0, 80));
+      if (!nr || Date.now() + retry >= until) { DBG('pollReady THROW'); throw error; }
+      if (LOCAL) console.warn(`not ready, asking again (attempt ${attempt})`, error);
+      await wait(retry);
     }
   }
+}
+
+export async function readPublic(handles: Hex[], patience: number = TOTALS_PATIENCE): Promise<{ values: Clear[]; proof: Hex }> {
+  // Never ask Zama with an empty handle. Right after a settlement a node that lags a block returns the room with its
+  // sealed totals still zero; the relayer SDK rejects those client-side (no request goes out), which used to be shown
+  // as "Zama can't open sealed values" — blaming Zama for what is really the chain catching up. Say so, and let the
+  // caller re-read the room and try again.
+  DBG('readPublic enter empty=', handles.some(isEmpty), 'handles=', handles.map((h) => h.slice(0, 10)).join(','));
+  if (handles.some(isEmpty)) { DBG('readPublic THROW CHAIN_LAG'); throw Object.assign(new Error('the sealed totals are not on chain yet'), { code: 'CHAIN_LAG' }); }
+  const { clearValues, decryptionProof } = await pollReady(async () => {
+    const sdk = await sdkFor();
+    DBG('readPublic -> decryptPublicValues call');
+    return sdk.decryption.decryptPublicValues(handles);
+  }, patience) as { clearValues: Record<Hex, unknown>; decryptionProof: Hex };
+  DBG('readPublic done');
+  return { values: handles.map((h) => clearValues[h] as Clear), proof: decryptionProof as Hex };
+}
+
+/**
+ * Read a settlement's public totals and prove them. The sealed gross/net handles are OVERWRITTEN by the settle tx
+ * (Netroom.settle does `room.gross = FHE.select(...)`), while settledOk is not — so a node still behind that tx returns
+ * the right settledOk but the PRE-settle gross/net, which are not publicly decryptable and fail client-side with
+ * DECRYPTION_FAILED. `readSealed` must therefore return the handles only from a node that has the settle block, and
+ * throw CHAIN_LAG until one does; we re-read it on EVERY attempt, so no loop can hold on to stale handles. `decrypt` is
+ * injectable for tests; by default it asks Zama's relayer.
+ */
+export async function publishTotals(
+  readSealed: () => Promise<Hex[]>,
+  patience: number = TOTALS_PATIENCE,
+  decrypt: (handles: Hex[]) => Promise<unknown> = async (h) => (await sdkFor()).decryption.decryptPublicValues(h),
+): Promise<{ values: Clear[]; proof: Hex }> {
+  let handles: Hex[] = [];
+  const { clearValues, decryptionProof } = await pollReady(async () => {
+    handles = await readSealed();   // fresh, confirmed post-settle handles each attempt — never the stale ones
+    if (handles.some(isEmpty)) throw Object.assign(new Error('the sealed totals are not on chain yet'), { code: 'CHAIN_LAG' });
+    DBG('publishTotals -> decrypt', handles.map((h) => h.slice(0, 10)).join(','));
+    return decrypt(handles);
+  }, patience) as { clearValues: Record<Hex, unknown>; decryptionProof: Hex };
+  return { values: handles.map((h) => clearValues[h] as Clear), proof: decryptionProof as Hex };
 }
 
 export async function giveView(wallet: Wallet, auditor: Address, until: Date) {
