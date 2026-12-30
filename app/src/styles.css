@@ -311,6 +311,13 @@ footer .links {
   background: #ffdb58;
 }
 
+/* Without this a yellow button that is switched off looks like one that works. */
+.button.on-ink:disabled {
+  background: var(--ink-3);
+  border-color: var(--ink-3);
+  color: var(--on-ink-muted);
+}
+
 .link-button {
   appearance: none;
   background: none;

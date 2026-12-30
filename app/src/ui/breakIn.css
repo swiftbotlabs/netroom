@@ -53,8 +53,7 @@
   background: var(--ink-3);
 }
 
-.on-ink-plain.button:disabled,
-.button.on-ink:disabled {
+.on-ink-plain.button:disabled {
   background: var(--ink-3);
   border-color: var(--ink-3);
   color: var(--on-ink-muted);

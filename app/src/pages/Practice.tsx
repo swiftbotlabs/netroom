@@ -570,7 +570,11 @@ function Result({
           </Busy>
         </button>
       </div>
-      <p className="muted small">Nobody has to enter anything again. The remaining debts are carried over, still encrypted.</p>
+      <p className="muted small" aria-live="polite">
+        {busy && busy !== 'rerun'
+          ? 'You can go on in a moment. The page is still reading the result from Zama\'s network and storing it, which takes up to a minute.'
+          : 'Nobody has to enter anything again. The remaining debts are carried over, still encrypted.'}
+      </p>
     </>
   );
 
