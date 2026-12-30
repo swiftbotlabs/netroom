@@ -20,13 +20,34 @@ their money back. It is built on the [Zama Protocol](https://docs.zama.org/proto
 Every transaction of the recorded run is in [EVIDENCE.md](EVIDENCE.md).
 <!-- live:end -->
 
+## For judges: three minutes, no wallet
+
+| | Do this | What you see |
+|---|---|---|
+| 0:00 | Open [the site](https://netroom.swiftbotlab.workers.dev) and guess: 38,547 dollars are owed, how little settles it? | The debts of a real room on BSC testnet fall together into one small payment each |
+| 0:15 | Press **No. Let me read them**, then **Ask for all 20** | Your browser asks Zama's network for every debt in that room. It refuses all of them in about two seconds, and you can read its own words |
+| 0:30 | Press **Ask for the totals instead** | The same request, for the values the room published. These open, and Zama's contract checks the signatures |
+| 0:45 | Press **Take a seat yourself**, then **Start** | You are the fifth firm. Enter debts, agree, pay in, settle. The site makes a throwaway wallet and pays its test gas |
+| 2:30 | Press **Try to read the others' debts** | Now you attack from inside, with a member's key. Your own lines are yours, the others stay shut |
+
+Then, if you have two more minutes: **Now with a firm that can't pay**.
+
+| Judged on | Short answer | Where to check |
+|---|---|---|
+| Use case | One sum over everybody's debts, which nobody may see. Public data would end it | [Why it needs encryption](#why-it-needs-encryption), [/break-in](https://netroom.swiftbotlab.workers.dev/break-in) |
+| Confidentiality design | Each debt opens for the two firms it is between, and for nobody else | [Who can read what](#who-can-read-what), [PRIVACY.md](PRIVACY.md), [`Privacy.t.sol`](contracts/test/Privacy.t.sol), [`Leaks.t.sol`](contracts/test/Leaks.t.sol) |
+| Does it hold? | We asked Zama's network for all 2,389 sealed values in the first 53 rooms, twice. It refused every one, both times | [BREAKIN.md](BREAKIN.md), and [`break-in.mjs`](scripts/break-in.mjs) to do it again |
+| Works end to end | Three rooms on BSC testnet: settled, refunded, settled again without the firm that was short | [EVIDENCE.md](EVIDENCE.md), every transaction |
+| Ease of use | No wallet, no gas, no sign-up. Works on a phone | The site |
+| Mainnet readiness | 200 contract tests, no owner, no upgrade path, no fee, every step inside the gas and compute limits | [ARCHITECTURE.md](ARCHITECTURE.md), [`contracts/test`](contracts/test), [Limits](#limits) |
+
 ## Try it
 
-Open the app and press **Try it**. No wallet is needed: it makes a throwaway one in your browser and pays its test gas. Four
+Open the app and press **Settle a room yourself**. No wallet is needed: it makes a throwaway one in your browser and pays its test gas. Four
 practice firms join you, and you play a whole room in about two minutes. Then press **Now with a firm that can't pay**.
 
 To use it with other people, press **Rooms** and enter their addresses. Anyone can look at a room at `/check/<number>` without
-a wallet and see exactly what a stranger sees.
+a wallet and see exactly what a stranger sees, and try to open its amounts at `/break-in/<number>`.
 
 ## Why it needs encryption
 
@@ -86,10 +107,10 @@ contract and the reasons behind it.
 
 | Folder | |
 |---|---|
-| `contracts/` | `Netroom.sol`, the practice firms, and the Foundry tests |
+| `contracts/` | `Netroom.sol`, the practice firms, a copy without encryption for comparison, and the Foundry tests |
 | `app/` | The web app (React, Vite, Zama's SDK) |
 | `worker/` | Serves the app and hands out test BNB, with limits |
-| `scripts/` | Deploy, verify, play three rooms on a real chain, rehearse on a copy of one, write the evidence page |
+| `scripts/` | Deploy, verify, play three rooms on a real chain, rehearse on a copy of one, write the evidence page, try to break in |
 | `dev/` | A local chain with working encryption, for development |
 
 ## Run it yourself

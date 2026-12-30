@@ -8,7 +8,7 @@ const shots = process.env.SHOTS;
 const phone = process.env.PHONE === '1';
 // The local chain answers at once. The real one needs time for the encryption proof, the blocks and Zama's network.
 const patience = base.includes('localhost') ? 25_000 : 120_000;
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));

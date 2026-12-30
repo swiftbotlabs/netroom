@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { FIRMS, gross, invoices, nets, owes, paid, payers, sealedDebts, sealedNets } from '../lib/example';
+import { useState } from 'react';
+import { FIRMS, gross, invoices, nets, owes, paid, payers } from '../lib/example';
 import { money, percent } from '../lib/money';
 import { Link } from '../lib/router';
 import { Amount, Sealed, Segments } from '../ui/bits';
-import { Table } from '../ui/Table';
+import { Challenge } from './Challenge';
 
 export function Home() {
   return (
@@ -19,47 +19,22 @@ export function Home() {
 }
 
 function Hero() {
-  const [shape, setShape] = useState<'debts' | 'net'>('debts');
-  useEffect(() => {
-    // Show the idea once; after that the visitor is in charge.
-    const timer = setTimeout(() => setShape('net'), 2_600);
-    return () => clearTimeout(timer);
-  }, []);
   return (
     <section className="hero">
       <div className="wrap">
         <div className="hero-text">
           <h1>Settle what you all owe each other. Show nobody your books.</h1>
-          <p className="lead">
-            Each firm enters its debts, encrypted. Netroom works out one amount per firm without reading any of them, collects it, and pays everyone in one transaction.
-          </p>
+          <p className="lead">Firms that owe each other in circles settle everything with one small payment each. Netroom works out who pays what without reading a single debt.</p>
           <div className="actions">
             <Link href="/practice" className="button">
-              Try it, no wallet needed
+              Settle a room yourself
             </Link>
-            <Link href="/rooms" className="button plain">
-              Open a room
+            <Link href="/break-in" className="button plain">
+              Try to read their books
             </Link>
           </div>
         </div>
-        <figure className="table-figure">
-          <Table
-            names={FIRMS}
-            debts={sealedDebts}
-            nets={sealedNets}
-            view={shape}
-            centre={{ big: money(paid), small: 'paid in total' }}
-            description={shape === 'debts' ? 'Five firms around a table with an encrypted debt between every two of them.' : 'The same five firms, each with a single encrypted payment to the middle.'}
-          />
-          <figcaption className="cap">
-            <span>
-              <span className="sealed">sealed</span> Nobody else can read a yellow line.
-            </span>
-            <button className="button compact on-ink" onClick={() => setShape(shape === 'net' ? 'debts' : 'net')}>
-              {shape === 'net' ? 'Show every debt' : 'Net them'}
-            </button>
-          </figcaption>
-        </figure>
+        <Challenge />
       </div>
     </section>
   );

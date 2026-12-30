@@ -653,7 +653,8 @@ footer .links {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: clamp(28px, 5vw, 64px);
-  align-items: center;
+  /* The card changes its height while you play. The text beside it stays where it is. */
+  align-items: start;
 }
 
 .hero-text {
@@ -668,9 +669,29 @@ footer .links {
   max-width: 34em;
 }
 
+@media (min-width: 901px) {
+  .hero-text {
+    padding-top: clamp(0px, 4vw, 56px);
+  }
+}
+
 @media (max-width: 900px) {
+  .hero {
+    padding-top: 22px;
+  }
+
   .hero .wrap {
     grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .hero-text {
+    gap: 14px;
+  }
+
+  /* On a phone the card comes first, and it has these two buttons as well. */
+  .hero-text .actions {
+    display: none;
   }
 }
 

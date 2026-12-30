@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { deployment, REPO } from './chain/config';
+import { SHOWCASE } from './lib/showcase';
 import { Link, usePath } from './lib/router';
 import { SessionProvider } from './lib/session';
 import { Home } from './pages/Home';
@@ -11,6 +12,7 @@ const Practice = lazy(() => import('./pages/Practice'));
 const Rooms = lazy(() => import('./pages/Rooms'));
 const RoomPage = lazy(() => import('./pages/RoomPage'));
 const Check = lazy(() => import('./pages/Check'));
+const BreakIn = lazy(() => import('./pages/BreakIn'));
 const Auditor = lazy(() => import('./pages/Auditor'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 
@@ -21,8 +23,10 @@ function page(path: string): ReactNode {
   if (path === '/rooms') return <Rooms />;
   if (path === '/auditor') return <Auditor />;
   if (path === '/privacy') return <Privacy />;
-  const [, kind, id] = /^\/(room|check)\/(\d{1,9})$/.exec(path) ?? [];
+  if (path === '/break-in') return <BreakIn id={SHOWCASE.id} />;
+  const [, kind, id] = /^\/(room|check|break-in)\/(\d{1,9})$/.exec(path) ?? [];
   if (kind === 'room') return <RoomPage key={id} id={BigInt(id)} />;
+  if (kind === 'break-in') return <BreakIn key={id} id={BigInt(id)} />;
   if (kind === 'check') return <Check key={id} id={BigInt(id)} />;
   return (
     <div className="wrap work">
@@ -53,6 +57,7 @@ function Shell() {
           </Link>
           <nav aria-label="Main">
             {link('/practice', 'Try it')}
+            {link('/break-in', 'Break in')}
             {link('/rooms', 'Rooms')}
             {link('/privacy', 'Who sees what')}
           </nav>

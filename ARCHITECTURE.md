@@ -16,6 +16,7 @@
 |---|---|
 | `contracts/src/Netroom.sol` | The product. Rooms, encrypted debts, netting, settlement, refunds, running again. No owner, no upgrade, no fee. |
 | `contracts/src/practice/PracticeDesk.sol` | Testnet only. Four pretend firms, so that one visitor can see a whole room through. No special rights in Netroom. |
+| `contracts/src/practice/OpenBook.sol` | For comparison only: the example's debts in an ordinary contract, so that `/break-in` can show what a bot reads there. Netroom does not use it. |
 
 Netroom settles in any ERC-7984 token chosen at deployment. On BSC testnet that is Zama's official
 [cUSDCMock](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78), wrapped from USDCMock one to one.

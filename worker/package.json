@@ -14,7 +14,7 @@
     "dev": "npm run build:local && wrangler dev --config wrangler.local.jsonc",
     "test": "vitest run",
     "test:site": "node e2e/site.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.apptests.json"
   },
   "dependencies": {
     "viem": "2.58.14"

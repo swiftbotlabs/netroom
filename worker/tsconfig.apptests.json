@@ -1,0 +1,9 @@
+{
+  // The app-resilience test cross-imports the app's chain code (which uses window and import.meta.env/glob), so it is
+  // type-checked with the app's own lib and types, not the Worker's. Kept out of tsconfig.json for that reason.
+  "extends": "../app/tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": ["test/app-resilience.test.ts", "test/relayer.test.ts"]
+}

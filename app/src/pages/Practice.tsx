@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isAddressEqual, type Address, type Hex } from 'viem';
 import { deployment, UNIT } from '../chain/config';
 import { explain, type Problem } from '../chain/errors';
-import { encryptAmounts, readPublic, warmUp } from '../chain/fhe';
+import { DBG, encryptAmounts, publishTotals, warmUp } from '../chain/fhe';
 import { ensureGas } from '../chain/gas';
 import {
   fund,
@@ -12,6 +12,7 @@ import {
   practiceFirmsPay,
   recordTotals,
   rerun,
+  sealedTotals,
   settle,
   shortSeats,
   startPractice,
@@ -31,6 +32,7 @@ const SEAT = 0; // The visitor always sits in seat 0 of a practice room.
 const SUGGESTED = ['3,900', '0', '900', '0'];
 /** What the desk gives a visitor. Whoever owes no more than this can always pay in. */
 const GIFT = 5_000n * UNIT;
+
 
 interface LogLine {
   text: string;
@@ -151,28 +153,69 @@ export default function Practice() {
     });
 
   const publish = useCallback(
-    async (active: Wallet, closed: Room) => {
-      const { values, proof } = await step("Reading the two totals from Zama's network, with proof. This can take a few minutes", () => readPublic([closed.settledOk, closed.gross, closed.net]));
-      await step('Storing the proven totals on chain', () => recordTotals(active, closed.id, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof));
+    // Read the sealed totals only from a node that already has the settle block (settleBlock) and re-read them on every
+    // attempt, so we never ask Zama with the pre-settle gross/net a behind node returns.
+    async (active: Wallet, roomId: bigint, settleBlock: bigint) => {
+      DBG('publish() enter settleBlock=', String(settleBlock));
+      const { values, proof } = await step("Reading the two totals from Zama's network, with proof. This can take a minute", () => publishTotals(() => sealedTotals(roomId, settleBlock)));
+      DBG('publish() got totals, storing');
+      await step('Storing the proven totals on chain', () => recordTotals(active, roomId, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof));
+      DBG('publish() done');
     },
     [step],
   );
 
   const close = () =>
     run('settle', async () => {
-      await step('Paying everyone in one transaction', () => settle(wallet!, id!));
+      const receipt = await step('Paying everyone in one transaction', () => settle(wallet!, id!));
+      const settleBlock = receipt.blockNumber;
       const closed = await refresh();
+      DBG('close() settleBlock=', String(settleBlock), 'publishTotals=', closed?.publishTotals, 'totals=', !!closed?.totals);
       if (closed?.publishTotals && !closed.totals) {
-        await publish(wallet!, closed);
+        await publish(wallet!, id!, settleBlock);
         await refresh();
       }
     });
 
   const readTotals = () =>
     run('totals', async () => {
-      await publish(wallet!, room!);
+      await publish(wallet!, room!.id, BigInt(room!.closedBlock));
       await refresh();
     });
+
+  // Keep asking for the totals in the background, slowly, while the room is closed and they are not stored yet — so a
+  // visitor whose relayer was slow (or who left the tab mid-wait) gets them without a reload or a click. It reads the
+  // sealed totals from a node past the settle block (room.closedBlock) on every try, so it never asks Zama with the
+  // pre-settle handles. It stops the moment the totals are recorded, and yields while a foreground publish is running.
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const BG_EVERY = 20_000;
+  const BG_PATIENCE = 30_000;
+  useEffect(() => {
+    const r0 = room;
+    if (!r0 || !wallet || !(r0.stage === 'closed' && r0.publishTotals && !r0.totals)) return;
+    const settleBlock = BigInt(r0.closedBlock);
+    DBG('bg poller ARMED room=', r0.id, 'settleBlock=', String(settleBlock));
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      if (!stop && !busyRef.current) {
+        try {
+          const { values, proof } = await publishTotals(() => sealedTotals(r0.id, settleBlock), BG_PATIENCE);
+          if (!stop) {
+            await recordTotals(wallet, r0.id, Boolean(values[0]), values[1] as bigint, values[2] as bigint, proof);
+            await refresh();
+            DBG('bg tick stored totals');
+            return; // the next render has room.totals, so this effect's condition is false and it won't reschedule
+          }
+        } catch (e) { DBG('bg tick failed', e instanceof Error ? e.message.slice(0, 60) : ''); }
+      }
+      if (!stop) timer = setTimeout(tick, BG_EVERY);
+    };
+    timer = setTimeout(tick, BG_EVERY);
+    return () => { DBG('bg poller TEARDOWN room=', r0.id); stop = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room?.stage, room?.publishTotals, room?.totals, room?.id, room?.closedBlock, wallet]);
 
   const without = (short: number) =>
     run('rerun', async () => {
@@ -598,6 +641,9 @@ function Result({
         )}
       </div>
       <div className="actions">
+        <Link className="button" href={`/break-in/${room.id}`}>
+          Try to read the others' debts
+        </Link>
         <Link className="button plain" href={`/check/${room.id}`}>
           Check it as a stranger
         </Link>

@@ -47,6 +47,13 @@ export default function Check({ id }: { id: bigint }) {
         <p className="small muted" style={{ maxWidth: 760 }}>
           Every member enters a line for every other member. Where it owes nothing, it enters an encrypted zero, which looks like any other amount.
         </p>
+        {room.submitted.some(Boolean) && (
+          <div className="actions">
+            <Link className="button plain" href={`/break-in/${id}`}>
+              Try to read them
+            </Link>
+          </div>
+        )}
       </section>
       <Proof room={room} history={history.value} />
       <div className="two">
@@ -78,7 +85,7 @@ const OUTCOME: Record<Room['stage'], [text: string, tone: string]> = {
 };
 
 /** A firm that has no name in a practice room is the person who tried it. */
-const practiceName = (name: string, address: Address) => (name === shortAddress(address) ? 'Visitor' : name);
+export const practiceName = (name: string, address: Address) => (name === shortAddress(address) ? 'Visitor' : name);
 
 function who(address: Address, room: Room, names: string[]) {
   if (deployment && isAddressEqual(address, deployment.practiceDesk)) return 'the practice desk';

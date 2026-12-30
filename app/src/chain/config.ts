@@ -1,4 +1,4 @@
-import { defineChain, type Address } from 'viem';
+import { defineChain, type Address, type Hex } from 'viem';
 import { bscTestnet, hardhat } from 'viem/chains';
 
 export interface Deployment {
@@ -9,6 +9,8 @@ export interface Deployment {
   token: Address;
   usdc: Address;
   deployedAt: string;
+  /** Added later by scripts/deploy-open-book.mjs. */
+  openBook?: { address: Address; hash: Hex };
 }
 
 /** `vite --mode devchain` talks to the chain in ../dev. Everything else talks to BSC testnet. */

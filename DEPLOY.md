@@ -16,6 +16,7 @@ Put the private key (`0x…`, one line) in a file outside this folder. The scrip
 cd scripts && npm ci
 export NETROOM_KEY_FILE=/path/outside/the/repo/deployer.key
 node deploy.mjs bscTestnet       # Netroom, PracticeDesk, first refill: about 12 million gas
+node deploy-open-book.mjs bscTestnet  # the copy without encryption that /break-in compares with: about 0.45 million gas
 node verify.mjs bscTestnet       # publishes the source on Sourcify; also on BscScan if ETHERSCAN_API_KEY is set
 ```
 

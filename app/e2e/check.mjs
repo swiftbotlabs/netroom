@@ -13,7 +13,7 @@ const phone = process.env.PHONE === '1';
 const parts = process.argv.slice(2);
 const wanted = (part) => !parts.length || parts.includes(part);
 const screen = phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } };
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const errors = [];
 let n = 0;
 

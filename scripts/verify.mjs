@@ -6,8 +6,9 @@ import { createPublicClient, encodeAbiParameters, http } from 'viem';
 import { artifact, pickNetwork, readDeployment, root } from './lib.mjs';
 
 const network = pickNetwork();
-const { netroom, practiceDesk, token } = readDeployment(network);
-const { compilerVersion, stdJsonInput } = JSON.parse(readFileSync(`${root}scripts/artifacts/verify-input.json`, 'utf8'));
+const { netroom, practiceDesk, token, openBook } = readDeployment(network);
+const input = (name) => JSON.parse(readFileSync(`${root}scripts/artifacts/${name}.json`, 'utf8'));
+const ours = input('verify-input');
 const client = createPublicClient({ chain: network.viem, transport: http(network.rpc) });
 const firms = await client.readContract({ address: practiceDesk, abi: artifact('PracticeDesk').abi, functionName: 'partnerList' });
 const one = (value) => encodeAbiParameters([{ type: 'address' }], [value]).slice(2);
@@ -15,12 +16,13 @@ const targets = [
   { address: netroom, name: 'src/Netroom.sol:Netroom', args: one(token) },
   { address: practiceDesk, name: 'src/practice/PracticeDesk.sol:PracticeDesk', args: one(netroom) },
   ...firms.map((address) => ({ address, name: 'src/practice/PracticeDesk.sol:PracticePartner', args: one(netroom) })),
+  ...(openBook ? [{ address: openBook.address, name: 'src/practice/OpenBook.sol:OpenBook', args: openBook.args.slice(2), input: input('verify-input-openbook') }] : []),
 ];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let failed = false;
 
 const SOURCIFY = 'https://sourcify.dev/server/v2';
-async function sourcify({ address, name }) {
+async function sourcify({ address, name, input: { compilerVersion, stdJsonInput } = ours }) {
   const known = await fetch(`${SOURCIFY}/contract/${network.viem.id}/${address}`).then((r) => r.json()).catch(() => ({}));
   if (known.match === 'exact_match') return 'already verified';
   const answer = await fetch(`${SOURCIFY}/verify/${network.viem.id}/${address}`, {
@@ -42,7 +44,7 @@ async function sourcify({ address, name }) {
 }
 
 const ETHERSCAN = `https://api.etherscan.io/v2/api?chainid=${network.viem.id}`;
-async function bscscan({ address, name, args }) {
+async function bscscan({ address, name, args, input: { compilerVersion, stdJsonInput } = ours }) {
   const call = async (fields) =>
     (await fetch(ETHERSCAN, { method: 'POST', body: new URLSearchParams({ apikey: process.env.ETHERSCAN_API_KEY, module: 'contract', ...fields }) })).json();
   const sent = await call({

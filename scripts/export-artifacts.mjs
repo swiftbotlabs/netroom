@@ -8,6 +8,7 @@ const out = (file, name) => JSON.parse(readFileSync(`${here}../contracts/out/${f
 const contracts = {
   Netroom: out('Netroom.sol', 'Netroom'),
   PracticeDesk: out('PracticeDesk.sol', 'PracticeDesk'),
+  OpenBook: out('OpenBook.sol', 'OpenBook'),
   // Local chain only. On BSC testnet Zama's own mock tokens are used.
   TestUSDC: out('Tokens.sol', 'TestUSDC'),
   TestConfidentialUSDC: out('Tokens.sol', 'TestConfidentialUSDC'),
@@ -17,23 +18,26 @@ for (const [name, { abi, bytecode }] of Object.entries(contracts)) {
   writeFileSync(`${here}artifacts/${name}.json`, `${JSON.stringify({ abi, bytecode: bytecode.object }, null, 1)}\n`);
 }
 // The exact compiler input, so that verify.mjs can prove the source of the deployed contracts. The practice
-// desk's sources include Netroom, so one input covers everything.
-const { rawMetadata } = out('PracticeDesk.sol', 'PracticeDesk');
-const { compiler, settings, sources } = JSON.parse(rawMetadata);
-const { compilationTarget, ...kept } = settings;
-writeFileSync(
-  `${here}artifacts/verify-input.json`,
-  `${JSON.stringify({
-    compilerVersion: compiler.version,
-    stdJsonInput: {
-      language: 'Solidity',
-      sources: Object.fromEntries(
-        Object.keys(sources).map((path) => [path, { content: readFileSync(`${here}../contracts/${path}`, 'utf8') }]),
-      ),
-      settings: { ...kept, outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object', 'metadata'] } } },
-    },
-  })}\n`,
-);
+// desk's sources include Netroom, so one input covers both. The open book was deployed later and has its own.
+function writeCompilerInput(contract, name) {
+  const { compiler, settings, sources } = JSON.parse(contract.rawMetadata);
+  const { compilationTarget, ...kept } = settings;
+  writeFileSync(
+    `${here}artifacts/${name}.json`,
+    `${JSON.stringify({
+      compilerVersion: compiler.version,
+      stdJsonInput: {
+        language: 'Solidity',
+        sources: Object.fromEntries(
+          Object.keys(sources).map((path) => [path, { content: readFileSync(`${here}../contracts/${path}`, 'utf8') }]),
+        ),
+        settings: { ...kept, outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object', 'metadata'] } } },
+      },
+    })}\n`,
+  );
+}
+writeCompilerInput(contracts.PracticeDesk, 'verify-input');
+writeCompilerInput(contracts.OpenBook, 'verify-input-openbook');
 
 const abis = `${here}../app/src/chain/abi.ts`;
 mkdirSync(`${here}../app/src/chain`, { recursive: true });
