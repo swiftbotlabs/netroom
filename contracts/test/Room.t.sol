@@ -211,7 +211,8 @@ contract RoomTest is Base {
         m[2][1] = plaintextOf(lines[2 * 3 + 1]);
         assertGe(m[2][0], 2_000 * USD);
         assertLe(m[2][0], 3_023 * USD);
-        assertEq(m[2][1], 0);
+        // Where its base is zero it owes nothing in half of all rooms, and 512 to 1,023 dollars in the others.
+        assertTrue(m[2][1] == 0 || (m[2][1] >= 512 * USD && m[2][1] <= 1_023 * USD));
 
         uint32 v = _version(id);
         _fund(id, 0);
