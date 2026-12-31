@@ -1,13 +1,19 @@
 # Netroom
 
+[![CI](https://github.com/swiftbotlabs/netroom/actions/workflows/ci.yml/badge.svg)](https://github.com/swiftbotlabs/netroom/actions/workflows/ci.yml)
+
 **Firms that owe each other settle everything with one small payment each, without showing anyone their books.**
 
-In [room 1](https://netroom.swiftbotlab.workers.dev/check/1) on BNB Smart Chain testnet, five firms owed each other 38,547 dollars. 4,528 dollars settled all of it, because most of the debt ran in
+In [room 1](https://netroom.swiftbotlab.workers.dev/check/1) on BNB Smart Chain testnet, five test firms owed each other 38,547 dollars. 4,528 dollars settled all of it, because most of the debt ran in
 circles. Normally somebody has to see every invoice to find that out, and nobody wants to be the one who shows theirs.
 
 In Netroom each firm enters what it owes, encrypted. A contract on BNB Smart Chain (BSC) adds up both sides for every firm without
 reading a single amount, collects one net payment, and pays everyone in one transaction. If one firm is short, everybody gets
 their money back. It is built on the [Zama Protocol](https://docs.zama.org/protocol) and runs on BSC testnet.
+
+**Sixty seconds:** [ask Zama's network for a stranger's debts](https://netroom.swiftbotlab.workers.dev/break-in) and watch it refuse all 20,
+[check the proof of what the room did publish](https://netroom.swiftbotlab.workers.dev/check/1), and look at
+[the one transaction that settled it](https://testnet.bscscan.com/tx/0x74472194efad0526196c09b0d23083a5c3329ceee0115751b87676f999c4ef04). No wallet needed. With three minutes, [play a room yourself](#for-judges-three-minutes-no-wallet).
 
 <!-- live:start -->
 | | |
