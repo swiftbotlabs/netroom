@@ -1,9 +1,14 @@
 import { useState } from 'react';
+import { UNIT } from '../chain/config';
+import { afterBestCircle, afterEveryCircle, gross as grossOf } from '../lib/circles';
 import { FIRMS, gross, invoices, nets, owes, paid, payers } from '../lib/example';
-import { money, percent } from '../lib/money';
+import { EXAMPLE } from '../lib/exampleDebts';
+import { money } from '../lib/money';
 import { Link } from '../lib/router';
 import { Amount, Sealed, Segments } from '../ui/bits';
 import { Challenge } from './Challenge';
+
+const WORDS: Record<number, string> = { 2: 'Two', 3: 'Three', 11: 'Eleven', 12: 'Twelve' };
 
 export function Home() {
   return (
@@ -40,44 +45,65 @@ function Hero() {
   );
 }
 
+const oneCircle = grossOf(afterBestCircle(EXAMPLE));
+const everyCircle = grossOf(afterEveryCircle(EXAMPLE));
+const WAYS = [
+  { label: 'Pay every invoice', left: Number(gross / UNIT), note: `${invoices} payments` },
+  { label: 'Cancel the best circle first', left: oneCircle, note: 'then pay the rest one by one' },
+  { label: 'Cancel every circle there is', left: everyCircle, note: 'if somebody finds the best ones' },
+  { label: 'Everybody at once, as in Netroom', left: Number(paid / UNIT), note: `${WORDS[payers]?.toLowerCase() ?? payers} firms pay, nothing stays open`, ours: true },
+];
+
+/** The same debts, settled in four ways. Made-up invoices, because in a real room nobody can show them. */
 function Numbers() {
   return (
     <section className="section">
       <div className="wrap stack wide">
         <div className="section-head">
-          <h2>
-            {WORDS[invoices] ?? invoices} invoices. In the end, {(WORDS[payers] ?? String(payers)).toLowerCase()} firms owe a little. Everything is settled.
-          </h2>
+          <h2>Cancelling circles is good. Settling everybody at once is better.</h2>
           <p>
-            Firms in a supply chain often owe each other in circles. Each one needs cash to pay its suppliers while it waits for its customers. Netting cancels the circles, so only the
-            difference has to move.
+            Firms in a supply chain often owe each other in circles. In the room above the invoices are sealed, so here is a made-up group with {WORDS[invoices]?.toLowerCase() ?? invoices}{' '}
+            open ones that you can add up yourself: {money(gross)} dollars in all. How much still has to be paid?
           </p>
         </div>
-        <div className="big-pair">
-          <div>
-            <span className="big-number">{money(gross)}</span>
-            <span className="muted">owed between the five firms in this example</span>
-          </div>
-          <div>
-            <span className="big-number">{money(paid)}</span>
-            <span className="muted">of cash settles all of it</span>
-          </div>
-          <div>
-            <span className="big-number">{percent(gross - paid, gross)}%</span>
-            <span className="muted">less money has to move</span>
-          </div>
-        </div>
+        <ul className="four-ways">
+          {WAYS.map(({ label, left, note, ours }) => (
+            <li key={label} data-ours={ours}>
+              <span className="way-label">{label}</span>
+              <span className="way-bar" aria-hidden="true">
+                <span style={{ width: `${(left / WAYS[0].left) * 100}%` }} />
+              </span>
+              <span className="way-left mono">{money(BigInt(left) * UNIT)}</span>
+              <span className="way-note small muted">{note}</span>
+            </li>
+          ))}
+        </ul>
+        <details className="small">
+          <summary>The {WORDS[invoices]?.toLowerCase() ?? invoices} invoices</summary>
+          <ul className="invoices">
+            {FIRMS.flatMap((from, i) =>
+              FIRMS.flatMap((to, j) =>
+                EXAMPLE[i][j] ? (
+                  <li key={`${i}-${j}`}>
+                    {from} owes {to} <span className="mono">{money(owes(i, j))}</span>
+                  </li>
+                ) : (
+                  []
+                ),
+              ),
+            )}
+          </ul>
+        </details>
       </div>
     </section>
   );
 }
 
-const WORDS: Record<number, string> = { 2: 'Two', 3: 'Three', 11: 'Eleven', 12: 'Twelve' };
 
 type Eyes = 'stranger' | 'member' | 'settled';
 const BIRCH = 2;
 
-/** The same room through three pairs of eyes. */
+/** The made-up group through three pairs of eyes. */
 function Lenses() {
   const [eyes, setEyes] = useState<Eyes>('stranger');
   const reads = (from: number, to: number) => eyes === 'member' && (from === BIRCH || to === BIRCH);
@@ -91,7 +117,7 @@ function Lenses() {
       <div className="wrap stack wide">
         <div className="section-head">
           <h2>One room, three pairs of eyes</h2>
-          <p>Netting only works if someone sees all the debts at once. Here that someone is a contract that computes on them while they stay encrypted.</p>
+          <p>These are the same eleven invoices, now in a room. Netting only works if someone sees all the debts at once. Here that someone is a contract that computes on them while they stay encrypted.</p>
         </div>
         <Segments
           label="Who is looking"

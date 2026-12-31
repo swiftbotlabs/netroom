@@ -138,6 +138,15 @@ test BNB with limits. It never sees an amount.
   contract we could read we found no way to settle the same debts again without the member that did not pay, and
   its pages do not mention one. Netroom's `settle` refunds everyone in the same call, without waiting for a
   deadline, and `rerun` carries the agreed rows into a room without that member, so nobody enters anything again.
+- **[Netting](https://nettingx.vercel.app)** ([source](https://github.com/7maylord/netting)) and **[LOOP](https://loop-clearing.pages.dev)**
+  ([source](https://github.com/Kingpeerless/LOOP)) cancel circles of debt between firms on the same chain and with the same tools. Read on
+  31 December 2026: both find the smallest encrypted invoice in one circle and take it off every invoice there, and no money moves.
+  In LOOP that is where it ends. In Netting a circle can have up to 16 invoices, a bot finds it, and what is left of each invoice is
+  paid by itself. Netting also does something Netroom doesn't: strangers see invoices between throwaway wallets, not which firms trade.
+  Netroom puts all debts of a group into one sum instead, so nobody has to find circles, and it settles what is left in the same
+  step. On the eleven invoices of our start page, 37,860 dollars in all, the best single circle leaves 18,610 to pay. As many
+  circles as you like, chosen as well as possible, leave 4,820. Everybody at once takes 3,130 and leaves no invoice open.
+  `node scripts/circles.mjs` works it out.
 - **FHE apps for splitting bills.** [FHESplit](https://taikai.network/ethrome/hackathons/2025/projects/cmgx06c9x01t1869716pd7hld/idea)
   encrypts the amounts, but lists who owes whom as public.
 

@@ -5,7 +5,7 @@ import type { Wallet } from '../../chain/wallet';
 import { money, percent } from '../../lib/money';
 import { Link } from '../../lib/router';
 import { useRoom } from '../../lib/useRoom';
-import { Busy } from '../../ui/bits';
+import { Spinner } from '../../ui/bits';
 import { HeldPayout } from './HeldPayout';
 import { ReadNote } from './ReadNote';
 import { StartAgain } from './StartAgain';
@@ -77,15 +77,20 @@ function Settled(props: Props) {
 
 function Totals({ room, steps, onPublish }: Props) {
   if (!room.publishTotals) return <p className="muted small">This room does not publish its totals, so the contract did not even add them up.</p>;
+  if (!room.totals && steps.busy) {
+    return (
+      <p className="muted small" role="status">
+        <Spinner /> Zama's network is opening the two totals that this room makes public. That takes about 20 seconds.
+      </p>
+    );
+  }
   if (!room.totals) {
     return (
       <>
         <p className="muted small">This room publishes two totals: what was owed and what had to be paid in. They have not been stored yet. Any member can do it.</p>
         <span>
-          <button className="button on-ink" disabled={Boolean(steps.busy)} onClick={onPublish}>
-            <Busy busy={steps.busy === 'publish'} label="Publishing…">
-              Publish the two totals
-            </Busy>
+          <button className="button on-ink" onClick={onPublish}>
+            Publish the two totals
           </button>
         </span>
       </>

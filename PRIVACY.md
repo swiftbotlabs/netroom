@@ -108,6 +108,11 @@ published totals would let each member work out what the other two owe each othe
 - **The page you load.** Encryption and decryption happen in your browser. The page sends amounts only encrypted, and none to us. Our
   server hands out the static files and test BNB for guest wallets. To limit that, it keeps the address of each wallet it paid, and
   a salted hash of the IP address until midnight UTC. Our host's restore history can still hold that hash for 30 days.
+- **An invite link.** Whoever has the link can take a seat at the table and see who else sits there, so send it only to the firms you
+  mean, and look at the list before you open the room. Our server keeps the table for a day. Each firm's address and name are
+  encrypted in its browser with a key that is only in the link, after the `#`, which browsers don't send. So the server can't read
+  them, and it can't put in another firm. That matters because a member can read what the others owe it. The server does see how
+  many firms sit at a table, and when they came. Once the room is open, its members' addresses are public anyway; the names are not.
 - **Not us, for your money.** Netroom has no owner, no upgrade path and no fee. Money can only go back to members. Until
   everyone has paid in, one member can stop a room. If a full room cannot be settled for some reason, anyone can have it refunded
   from 30 days after its deadline.

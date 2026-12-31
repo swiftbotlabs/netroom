@@ -12,6 +12,8 @@ const STILL_ON_ITS_WAY = 60_000;
 const NONCE_MEMORY = 60_000;
 const BALANCE_MEMORY = 30_000;
 const DAY = 86_400_000;
+const LINKS_PER_IP_PER_DAY = 30;
+const LINKS_PER_DAY = 2_000;
 
 export interface TapStatus {
   tap: 'ready' | 'low' | 'off';
@@ -27,7 +29,7 @@ export interface TapStatus {
  * number, and the counters are exact.
  *
  * What it stores: for each wallet, how many drips it had and the last one. For each network address (IP), a
- * hash with a random salt and a count. Hashes and salt are deleted at the end of the day (UTC). Cloudflare can
+ * hash with a random salt and two counts, drips and invite links. Hashes and salt are deleted at the end of the day (UTC). Cloudflare can
  * still restore them for 30 days (point-in-time recovery), which the README says.
  */
 export class GasTap extends DurableObject<Env> {
@@ -42,6 +44,7 @@ export class GasTap extends DurableObject<Env> {
     this.#sql.exec(`
       CREATE TABLE IF NOT EXISTS wallets (address TEXT PRIMARY KEY, drips INTEGER NOT NULL, hash TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS visitors (ip TEXT PRIMARY KEY, drips INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS inviters (ip TEXT PRIMARY KEY, links INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS today (day INTEGER NOT NULL, salt TEXT NOT NULL, drips INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS sent (nonce INTEGER PRIMARY KEY, at INTEGER NOT NULL);
     `);
@@ -72,6 +75,18 @@ export class GasTap extends DurableObject<Env> {
     } catch (error) {
       return { tap: 'off', dripsToday, reason: brief(error) };
     }
+  }
+
+  /** Counts an invite link. False if this network, or everybody together, has made too many today. */
+  async mayInvite(ip: string): Promise<boolean> {
+    const inviter = this.#visitor(ip);
+    const { day } = this.#today();
+    const all = this.#sql.exec<{ links: number }>('SELECT COALESCE(SUM(links), 0) AS links FROM inviters').one().links;
+    const own = this.#sql.exec<{ links: number }>('SELECT links FROM inviters WHERE ip = ?', inviter).toArray()[0]?.links ?? 0;
+    if (own >= LINKS_PER_IP_PER_DAY || all >= LINKS_PER_DAY) return false;
+    this.#sql.exec('INSERT INTO inviters VALUES (?, 1) ON CONFLICT (ip) DO UPDATE SET links = links + 1', inviter);
+    void this.ctx.storage.setAlarm((day + 1) * DAY);
+    return true;
   }
 
   /** Runs at the end of each day that had visitors, so that nothing about them stays until the next visit. */
@@ -171,6 +186,7 @@ export class GasTap extends DurableObject<Env> {
     const fresh = { day, salt: crypto.randomUUID() + crypto.randomUUID(), drips: 0 };
     this.ctx.storage.transactionSync(() => {
       this.#sql.exec('DELETE FROM visitors');
+      this.#sql.exec('DELETE FROM inviters');
       this.#sql.exec('DELETE FROM today');
       this.#sql.exec('INSERT INTO today VALUES (?, ?, 0)', fresh.day, fresh.salt);
     });

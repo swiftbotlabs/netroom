@@ -10,6 +10,7 @@ import { WalletButton } from './ui/WalletButton';
 
 const Practice = lazy(() => import('./pages/Practice'));
 const Rooms = lazy(() => import('./pages/Rooms'));
+const Join = lazy(() => import('./pages/Join'));
 const RoomPage = lazy(() => import('./pages/RoomPage'));
 const Check = lazy(() => import('./pages/Check'));
 const BreakIn = lazy(() => import('./pages/BreakIn'));
@@ -24,6 +25,8 @@ function page(path: string): ReactNode {
   if (path === '/auditor') return <Auditor />;
   if (path === '/privacy') return <Privacy />;
   if (path === '/break-in') return <BreakIn id={SHOWCASE.id} />;
+  const [, table] = /^\/join\/([0-9a-f]{32})$/.exec(path) ?? [];
+  if (table) return <Join key={table} id={table} />;
   const [, kind, id] = /^\/(room|check|break-in)\/(\d{1,9})$/.exec(path) ?? [];
   if (kind === 'room') return <RoomPage key={id} id={BigInt(id)} />;
   if (kind === 'break-in') return <BreakIn key={id} id={BigInt(id)} />;

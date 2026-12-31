@@ -2,8 +2,8 @@
 
 **Firms that owe each other settle everything with one small payment each, without showing anyone their books.**
 
-Five firms in a supply chain owe each other eleven invoices, 37,860 dollars in all. Most of it runs in circles. If somebody
-could see every invoice, it would turn out that 3,130 dollars settle all of them. Nobody wants to be the one who shows theirs.
+In [room 1](https://netroom.swiftbotlab.workers.dev/check/1) on BNB Smart Chain testnet, five firms owed each other 38,547 dollars. 4,528 dollars settled all of it, because most of the debt ran in
+circles. Normally somebody has to see every invoice to find that out, and nobody wants to be the one who shows theirs.
 
 In Netroom each firm enters what it owes, encrypted. A contract on BNB Smart Chain (BSC) adds up both sides for every firm without
 reading a single amount, collects one net payment, and pays everyone in one transaction. If one firm is short, everybody gets
@@ -30,7 +30,8 @@ Every transaction of the recorded run is in [EVIDENCE.md](EVIDENCE.md).
 | 0:45 | Press **Take a seat yourself**, then **Start** | You are the fifth firm. Enter debts, agree, pay in, settle. The site makes a throwaway wallet and pays its test gas |
 | 2:30 | Press **Try to read the others' debts** | Now you attack from inside, with a member's key. Your own lines are yours, the others stay shut |
 
-Then, if you have two more minutes: **Now with a firm that can't pay**.
+Then, if you have two more minutes: **Now with a firm that can't pay**. Or press **Rooms**, **Open a room**, and point your phone at the code:
+your phone is one firm, your computer another, and a practice firm takes the third seat.
 
 | Judged on | Short answer | Where to check |
 |---|---|---|
@@ -38,7 +39,7 @@ Then, if you have two more minutes: **Now with a firm that can't pay**.
 | Confidentiality design | Each debt opens for the two firms it is between, and for nobody else | [Who can read what](#who-can-read-what), [PRIVACY.md](PRIVACY.md), [`Privacy.t.sol`](contracts/test/Privacy.t.sol), [`Leaks.t.sol`](contracts/test/Leaks.t.sol) |
 | Does it hold? | We asked Zama's network for all 2,389 sealed values in the first 53 rooms, twice. It refused every one, both times | [BREAKIN.md](BREAKIN.md), and [`break-in.mjs`](scripts/break-in.mjs) to do it again |
 | Works end to end | Three rooms on BSC testnet: settled, refunded, settled again without the firm that was short | [EVIDENCE.md](EVIDENCE.md), every transaction |
-| Ease of use | No wallet, no gas, no sign-up. Works on a phone | The site |
+| Ease of use | No wallet, no gas, no sign-up. Others join by a link or a code on a phone | [/rooms](https://netroom.swiftbotlab.workers.dev/rooms) |
 | Mainnet readiness | 200 contract tests, no owner, no upgrade path, no fee, every step inside the gas and compute limits | [ARCHITECTURE.md](ARCHITECTURE.md), [`contracts/test`](contracts/test), [Limits](#limits) |
 
 ## Try it
@@ -46,7 +47,8 @@ Then, if you have two more minutes: **Now with a firm that can't pay**.
 Open the app and press **Settle a room yourself**. No wallet is needed: it makes a throwaway one in your browser and pays its test gas. Four
 practice firms join you, and you play a whole room in about two minutes. Then press **Now with a firm that can't pay**.
 
-To use it with other people, press **Rooms** and enter their addresses. Anyone can look at a room at `/check/<number>` without
+To use it with other people, press **Rooms**, then **Open a room**, and send them the link or let them point a phone at the code. They
+take a seat without a wallet, and all of you land in the same room. With only two people, press **Add a practice firm** for the third seat. Anyone can look at a room at `/check/<number>` without
 a wallet and see exactly what a stranger sees, and try to open its amounts at `/break-in/<number>`.
 
 ## Why it needs encryption
@@ -56,6 +58,20 @@ every member trusts with its customers, suppliers and prices. A public blockchai
 transfer doesn't help either, because it hides one payment between two firms and cannot add up debts across five.
 
 Here the sum is done on encrypted numbers. Take the encryption away and there is no product left.
+
+## Why everybody at once?
+
+You can also look for circles of debt and cancel them one by one. That needs nobody's agreement outside the circle, but it leaves
+a lot to pay. Take a made-up group whose eleven invoices add up to 37,860 dollars:
+
+| | Still to pay |
+|---|---|
+| Cancel the circle that helps most | 18,610 |
+| Cancel every circle, chosen as well as possible | 4,820 |
+| Settle everybody at once | 3,130, and no invoice stays open |
+
+Run `node scripts/circles.mjs` to check it. Netroom needs no search for circles, and it moves the money too: if one payment is short,
+everyone is refunded in the same transaction, and three or more of the others can go on without that firm.
 
 ## Does anybody need this?
 
@@ -109,7 +125,7 @@ contract and the reasons behind it.
 |---|---|
 | `contracts/` | `Netroom.sol`, the practice firms, a copy without encryption for comparison, and the Foundry tests |
 | `app/` | The web app (React, Vite, Zama's SDK) |
-| `worker/` | Serves the app and hands out test BNB, with limits |
+| `worker/` | Serves the app, hands out test BNB with limits, and keeps the table behind an invite link, encrypted |
 | `scripts/` | Deploy, verify, play three rooms on a real chain, rehearse on a copy of one, write the evidence page, try to break in |
 | `dev/` | A local chain with working encryption, for development |
 

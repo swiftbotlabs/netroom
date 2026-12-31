@@ -15,8 +15,8 @@
     // Pages such as /room/1 are answered by src/index.ts, so that a missing file is still a 404.
     "not_found_handling": "none"
   },
-  "durable_objects": { "bindings": [{ "name": "TAP", "class_name": "GasTap" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GasTap"] }],
+  "durable_objects": { "bindings": [{ "name": "TAP", "class_name": "GasTap" }, { "name": "TABLE", "class_name": "InviteTable" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GasTap"] }, { "tag": "v2", "new_sqlite_classes": ["InviteTable"] }],
   // The key of the tap's wallet is a secret and not listed here: npx wrangler secret put GAS_KEY
   "vars": {
     "CHAIN_ID": "97",

@@ -16,6 +16,7 @@ import { RoomFigure } from './RoomFigure';
 import { RoomHead } from './RoomHead';
 import { useMyBook } from './useMyBook';
 import { useNow } from './useNow';
+import { useStandIns } from './useStandIns';
 import { useSteps } from './useSteps';
 import { ZEROS_NOTE, missingNames, phaseOf } from './words';
 
@@ -32,6 +33,7 @@ export function MemberRoom({ room, seat, wallet, refresh }: Props) {
   const book = useMyBook(room, seat, wallet);
   const steps = useSteps();
   const { step, run, gas, busy } = steps;
+  const playing = useStandIns(room, seat, wallet, Boolean(busy), refresh);
   const [lens, setLens] = useState<'you' | 'outside'>('you');
   const [changing, setChanging] = useState(false);
 
@@ -188,6 +190,11 @@ export function MemberRoom({ room, seat, wallet, refresh }: Props) {
                 </Step>
               </ol>
             </>
+          )}
+          {playing && (
+            <p className="small muted" role="status">
+              {playing}
+            </p>
           )}
           <Log lines={steps.log} />
           <ProblemNote problem={steps.problem} />

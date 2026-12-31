@@ -43,7 +43,7 @@ It first makes all transactions and then reads the results. If reading fails, th
 
 ## 3. Website
 
-The website is one Cloudflare Worker: it serves the files and hands out test BNB to guest wallets.
+The website is one Cloudflare Worker: it serves the files, hands out test BNB to guest wallets and keeps the tables behind invite links.
 
 ```bash
 cd app && npm ci
@@ -66,6 +66,7 @@ wallet of their own can go on. `worker/README.md` has the details.
 
 ```bash
 cd app && APP_URL=https://<your-site> node e2e/practice.mjs   # the same in a scripted browser; needs Playwright
+cd app && APP_URL=https://<your-site> node e2e/invite.mjs     # three firms meet through an invite link, then two and a practice firm
 ```
 
 ## Rehearsing without test BNB

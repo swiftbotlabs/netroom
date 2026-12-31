@@ -22,8 +22,7 @@ async function member(label) {
   page.on('pageerror', (e) => errors.push(`${label} page error: ${e.message}`));
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(`${label} console: ${m.text()}`));
   await page.goto(`${base}/rooms`);
-  await page.locator('main').getByRole('button', { name: 'Open a wallet' }).click();
-  await page.getByRole('button', { name: 'Use a guest wallet' }).click();
+  await page.getByRole('button', { name: 'Open a room' }).click();
   const address = (await page.getByTestId('own-address').innerText()).trim();
   return { label, page, address };
 }
@@ -60,7 +59,8 @@ const amountBy = async (who, text) => {
 async function openRoom(opener, others, { publish = false, note = '' } = {}) {
   const { page } = opener;
   await page.goto(`${base}/rooms`);
-  await page.getByLabel('Address of member 2').waitFor();
+  await click(opener, 'Type their addresses');
+  await page.locator('.room-settings summary').click();
   for (const [i, other] of others.entries()) {
     if (i > 1) await click(opener, 'Add a member');
     await page.getByLabel(`Address of member ${i + 2}`).fill(other.address);
@@ -122,7 +122,9 @@ async function roomOne([a, b, c]) {
   await enter(c, everyone, { [a.label]: '2000' });
   equal('A will receive, first version', await amountBy(a, 'You will receive'), '1,100');
 
-  // C changes its row after A has looked. A must look again before it can pay in.
+  equal('B will pay, first version', await amountBy(b, 'You will pay'), '0.50');
+
+  // C changes its row after A and B have looked. A must look again before it can pay in.
   await click(c, 'Change what I owe');
   await see(c, 'This replaces your whole row.');
   await shot(c, 'change-row');

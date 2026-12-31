@@ -128,7 +128,7 @@ export default function Privacy() {
               <strong>The page you are looking at</strong>
             </dt>
             <dd className="muted">
-              Your browser sees what you type and what you open. This page sends amounts only encrypted, and none of them to us. Our server hands out the page and test BNB. It keeps the address of each wallet it paid, and a salted hash of your IP address until midnight UTC. Our host’s restore history can still hold that hash for 30 days.
+              Your browser sees what you type and what you open. This page sends amounts only encrypted, and none of them to us. Our server hands out the page and test BNB, and keeps the table behind an invite link for a day. The firms’ names and addresses at that table are encrypted with a key that is only in the link, so it can’t read or change them. It also keeps the address of each wallet it paid, and a salted hash of your IP address until midnight UTC. Our host’s restore history can still hold that hash for 30 days.
             </dd>
           </div>
           <div>

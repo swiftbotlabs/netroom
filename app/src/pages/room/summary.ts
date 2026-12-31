@@ -10,7 +10,7 @@ export type Summary = Facts & { practice: boolean; settledOk: Hex; opener: Addre
 const bits = (mask: number, size: number) => Array.from({ length: size }, (_, i) => (mask & (1 << i)) !== 0);
 
 /** Just enough of a room for a list. The full `loadRoom` asks for every seat and every line as well. */
-async function loadSummary(id: bigint, firms: readonly Address[]): Promise<Summary> {
+export async function loadSummary(id: bigint, firms: readonly Address[]): Promise<Summary> {
   const at = { address: deployment!.netroom, abi: netroomAbi } as const;
   const [raw, members] = await Promise.all([
     publicClient.readContract({ ...at, functionName: 'getRoom', args: [id] }),

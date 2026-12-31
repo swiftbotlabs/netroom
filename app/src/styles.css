@@ -1052,3 +1052,72 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- the same debts, settled in four ways ---------- */
+
+.four-ways {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.four-ways > li {
+  display: grid;
+  grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 5.2em;
+  gap: 2px 20px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.way-label {
+  font-weight: 600;
+}
+
+.way-bar > span {
+  display: block;
+  height: 20px;
+  border-radius: 4px;
+  background: #b4bdc8;
+}
+
+.way-left {
+  font-size: 21px;
+  text-align: right;
+  letter-spacing: -0.04em;
+}
+
+.way-note {
+  grid-column: 1;
+}
+
+.four-ways > [data-ours] .way-bar > span {
+  background: var(--sealed);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.invoices {
+  columns: 2 260px;
+  padding-left: 1.1em;
+  margin: 12px 0 0;
+}
+
+@media (max-width: 680px) {
+  .four-ways > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .way-label {
+    grid-area: 1 / 1;
+  }
+
+  .way-left {
+    grid-area: 1 / 2;
+  }
+
+  .way-bar,
+  .way-note {
+    grid-column: 1 / -1;
+  }
+}

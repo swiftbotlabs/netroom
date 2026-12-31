@@ -72,12 +72,13 @@ export async function warmUp(wallet: Wallet) {
   }
 }
 
-export async function encryptAmounts(wallet: Wallet, amounts: bigint[]): Promise<{ handles: Hex[]; proof: Hex }> {
+/** `owner` is the only address that can use the result. It is the wallet, unless that enters debts for a practice firm. */
+export async function encryptAmounts(wallet: Wallet, amounts: bigint[], owner: Address = wallet.address): Promise<{ handles: Hex[]; proof: Hex }> {
   const sdk = await sdkFor(wallet);
   const { encryptedValues, inputProof } = await sdk.encrypt({
     values: amounts.map((value) => ({ value, type: 'euint64' as const })),
     contractAddress: deployment!.netroom,
-    userAddress: wallet.address,
+    userAddress: owner,
   });
   return { handles: encryptedValues as Hex[], proof: inputProof as Hex };
 }

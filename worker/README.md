@@ -1,10 +1,11 @@
 # Netroom's website
 
-One Cloudflare Worker does two things:
+One Cloudflare Worker does three things:
 
 - It serves the app (`../app/dist`) with the headers the app needs.
 - `POST /api/gas` gives a guest wallet a little test BNB, so that a visitor without a wallet can play. We call this
   the tap.
+- `/api/table` keeps the table behind an invite link, where firms gather before a room is opened.
 
 It fits in Cloudflare's free plan. Files are served without running any code of ours. Our code runs only for `/api/*`
 and when somebody opens a page such as `/room/1` directly.
@@ -65,7 +66,8 @@ You need Node 22.19 or newer, a Cloudflare account, and a finished `scripts/depl
    Health should say `"tap":"ready"`, and the last call should answer with a transaction hash. Then open the site and play the
    practice run once.
 
-To publish a new version, run `npm run deploy` again. To go back to the one before, run `npx wrangler rollback`.
+To publish a new version, run `npm run deploy` again. To go back to the one before, run `npx wrangler rollback`. Cloudflare refuses that across a
+version that added a new kind of storage, as the invite links did. Then deploy the older code again with the storage kept in `wrangler.jsonc`.
 `npx wrangler tail` shows our own error lines as they happen.
 To turn the tap off, run `npx wrangler secret delete GAS_KEY`.
 
@@ -105,7 +107,7 @@ to use a wallet of their own, and health says `"tap":"low"`. Send more to the sa
 
 If gas on BSC testnet gets more expensive, raise `DRIP_BNB`, and raise `ENOUGH_BNB` and `ENOUGH_GAS` with it.
 
-## What the two addresses answer
+## What the addresses answer
 
 `POST /api/gas` with `{"address": "0x..."}` answers `{"hash": "0x..."}` or `{"error": "a plain sentence"}`.
 
@@ -121,10 +123,16 @@ If gas on BSC testnet gets more expensive, raise `DRIP_BNB`, and raise `ENOUGH_B
 `GET /api/health` answers `{"ok": true, "tap": "ready", "dripsToday": 4, "dripsPerDay": 300, "address": "0x..."}`. `tap`
 is `ready`, `low` or `off`, and `reason` says why it is off. `address` is the tap's own public address.
 
+`POST /api/table` makes a table and answers `{"id": "<32 hex digits>"}`. At most 30 a day for one internet connection and 2,000 for everybody.
+`POST /api/table/<id>` with `{"seat": "<32 hex digits>", "card": "<text>"}` takes a seat, or replaces the card of that seat. `GET /api/table/<id>`
+looks. Both answer `{"cards": ["<text>", ...]}` in the order in which the firms sat down, or an error: 404 after a day, 409 when ten seats are taken.
+A card is a firm's address and name, encrypted in `app/src/lib/invite.ts` with a key that this Worker never gets.
+
 ## What it stores about visitors
 
 - For each wallet that got test BNB: its address, how often, and the last transfer. The chain shows the same.
-- For each internet connection: a hash of its address with a random salt, and a count. Hashes and salt are deleted at
+- For each table: the encrypted cards and a random number for each seat, for one day.
+- For each internet connection: a hash of its address with a random salt, and how many drips and invite links it had. Hashes and salt are deleted at
   00:00 UTC, also when nobody visits. Cloudflare keeps the history of this storage for 30 days, so that its owner can go
   back to an earlier state. For that long, the owner of the Cloudflare account could still get the deleted rows back.
 
@@ -151,7 +159,8 @@ Then:
 ```sh
 npm run dev          # builds the app for the local chain and serves it on http://127.0.0.1:8787
 npm run test:site    # in a second window: opens it in a real browser (needs Playwright with Chromium)
-npm test             # the tap's rules, inside Cloudflare's own runtime, with a made-up chain
+node ../app/e2e/invite.mjs    # there too: three firms meet through a link and settle
+npm test             # the rules of the tap and the tables, inside Cloudflare's own runtime, with a made-up chain
 ```
 
 `wrangler.local.jsonc` is only for this. Its key is one of the public test keys that every Hardhat node prints.

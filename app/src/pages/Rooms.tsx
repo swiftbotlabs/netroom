@@ -34,6 +34,7 @@ export default function Rooms() {
 }
 
 function NoWallet() {
+  const { openGuest } = useSession();
   return (
     <div className="wrap work">
       <div className="work-head">
@@ -45,13 +46,14 @@ function NoWallet() {
       </div>
       <div className="stack">
         <div className="actions">
-          <WalletButton label="Open a wallet" className="button" />
-          <Link className="button plain" href="/practice">
-            Try it with practice firms first
-          </Link>
+          <button className="button" onClick={() => openGuest()}>
+            Open a room
+          </button>
+          <WalletButton label="Use my own wallet" className="button plain" />
         </div>
         <p className="small muted" style={{ maxWidth: 620 }}>
-          You need a wallet to open a room or to join one. A guest wallet is enough: it takes one click and holds test money.
+          Send the others a link and they can join from a phone. No wallet needed: this browser makes a throwaway one with test money. To see a room first,{' '}
+          <Link href="/practice">settle one with practice firms</Link>.
         </p>
       </div>
     </div>
@@ -63,7 +65,7 @@ function MyRooms({ wallet }: { wallet: Wallet }) {
     <div className="wrap work">
       <div className="work-head">
         <h1>Your rooms</h1>
-        <p className="muted">To add you to a room, somebody else needs your address.</p>
+        <p className="muted">Another firm can add you with a link, or with your address:</p>
         <p className="own-address">
           <span className="mono small" data-testid="own-address">
             {wallet.address}

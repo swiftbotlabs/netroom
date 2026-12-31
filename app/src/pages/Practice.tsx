@@ -314,7 +314,9 @@ export default function Practice() {
           <Step title={marks[0]} state={state(0)} n={1}>
             {now === 0 ? (
               <>
-                <p>What do you owe each firm? Zeros are encrypted too, so nobody can tell whom you don't owe.</p>
+                <p>
+                  What do you owe each firm? These amounts are only a suggestion, so put in your own. Zeros are encrypted too: nobody can tell whom you don't owe.
+                </p>
                 <div>
                   {others.map((i, k) => (
                     <div className="owe-row" key={i}>
@@ -628,12 +630,18 @@ function Result({
         ) : (
           <>
             <h2>Every debt in the room is settled</h2>
-            <p className="muted">The two public totals have not been read yet.</p>
-            <button className="button on-ink" disabled={Boolean(busy)} onClick={onReadTotals}>
-              <Busy busy={busy === 'totals'} label="Reading…">
-                Read the totals
-              </Busy>
-            </button>
+            {busy ? (
+              <p className="muted" role="status">
+                <Spinner /> Zama's network is opening the two totals that this room makes public. That takes about 20 seconds.
+              </p>
+            ) : (
+              <>
+                <p className="muted">The two public totals have not been read yet. The page keeps asking for them.</p>
+                <button className="button on-ink" onClick={onReadTotals}>
+                  Read the totals now
+                </button>
+              </>
+            )}
           </>
         )}
         {myNet !== undefined && (

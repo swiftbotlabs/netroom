@@ -1,9 +1,11 @@
 import { isHex, parseEther, size, type Hex } from 'viem';
+import type { InviteTable } from './table';
 import type { GasTap } from './tap';
 
 export interface Env {
   ASSETS: Fetcher;
   TAP: DurableObjectNamespace<GasTap>;
+  TABLE: DurableObjectNamespace<InviteTable>;
   /** Private key of the wallet that pays for the drips. A secret: never in wrangler.jsonc, never logged. */
   GAS_KEY?: string;
   RPC_URLS: string;

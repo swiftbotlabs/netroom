@@ -9,8 +9,8 @@
   "send_metrics": false,
   "dev": { "ip": "127.0.0.1", "port": 8787 },
   "assets": { "directory": ".local/dist", "binding": "ASSETS", "not_found_handling": "none" },
-  "durable_objects": { "bindings": [{ "name": "TAP", "class_name": "GasTap" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GasTap"] }],
+  "durable_objects": { "bindings": [{ "name": "TAP", "class_name": "GasTap" }, { "name": "TABLE", "class_name": "InviteTable" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GasTap"] }, { "tag": "v2", "new_sqlite_classes": ["InviteTable"] }],
   "vars": {
     // The last of the test keys that every Hardhat node prints when it starts. It is public.
     "GAS_KEY": "0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6",

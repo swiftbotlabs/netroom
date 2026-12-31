@@ -97,15 +97,30 @@ function guestKey(create: boolean): `0x${string}` | undefined {
 export function openGuest(create = true): Wallet | undefined {
   const key = guestKey(create);
   if (!key) return undefined;
-  const account = privateKeyToAccount(key);
   remember('guest');
-  return {
-    kind: 'guest',
-    name: 'Guest wallet',
-    address: account.address,
-    client: createWalletClient({ account, chain, transport }),
-  };
+  return walletFrom(key);
 }
+
+function walletFrom(key: `0x${string}`): Wallet {
+  const account = privateKeyToAccount(key);
+  return { kind: 'guest', name: 'Guest wallet', address: account.address, client: createWalletClient({ account, chain, transport }) };
+}
+
+// Practice firms that this browser plays, so that a room can be tried with fewer people than it needs.
+const STAND_INS = 'netroom.standins';
+function standInKeys(): `0x${string}`[] {
+  try {
+    return JSON.parse(localStorage.getItem(STAND_INS) ?? '[]');
+  } catch {
+    return [];
+  }
+}
+export function newStandIn(): Wallet {
+  const key = generatePrivateKey();
+  localStorage.setItem(STAND_INS, JSON.stringify([...standInKeys(), key].slice(-20)));
+  return walletFrom(key);
+}
+export const standIns = () => standInKeys().map(walletFrom);
 
 export function forgetGuest() {
   try {

@@ -37,6 +37,7 @@ export function Challenge() {
             <p className="question" id="guess-question">
               These firms owe each other {money(SHOWCASE.gross)} dollars. How little has to be paid to settle all of it?
             </p>
+            <p className="small aside">A real room on BSC testnet. There is an arrow between every two firms because a debt of zero is sealed too.</p>
             <div className="guess">
               <input
                 type="range"

@@ -2,8 +2,9 @@
 //
 // The SDK looks at the access list first and gives up by itself when a value is closed to you. For somebody who
 // wants to try to break in that proves little: it would be our page saying no. So this sends the request anyway
-// and shows what the network answers. The app and scripts/break-in.mjs both use it, and it imports nothing of ours.
-import { bytesToHex, hexToBigInt, sliceHex, type Address, type Hex } from 'viem';
+// and shows what the network answers. The app and scripts/break-in.mjs both use it, and it imports nothing
+// but two type names, so the script runs without the app being installed.
+import type { Address, Hex } from 'viem';
 
 export const RELAYER = 'https://relayer.testnet.zama.org';
 /** Where the network's key holders expect a signed request to be addressed. From Zama's preset for BSC testnet. */
@@ -72,7 +73,7 @@ export function judge(handles: Hex[], httpStatus: number, reply: Reply): Omit<An
     // One 32-byte word for every value, in the order in which they were asked for.
     if (clear === undefined) return { verdicts: all('opened'), values: {}, said, label, httpStatus };
     if (clear.length !== 2 + 64 * handles.length) return { verdicts: all('unclear'), values: {}, said: 'The answer has an unexpected length.', label, httpStatus };
-    const values = Object.fromEntries(handles.map((handle, i) => [handle, hexToBigInt(sliceHex(clear, i * 32, (i + 1) * 32))])) as Record<Hex, bigint>;
+    const values = Object.fromEntries(handles.map((handle, i) => [handle, BigInt(`0x${clear.slice(2 + 64 * i, 66 + 64 * i)}`)])) as Record<Hex, bigint>;
     const strip = (text: string) => text.replace(/^0x/, '');
     const proof = `0x${signatures.length.toString(16).padStart(2, '0')}${signatures.map(strip).join('')}${strip(extraData)}` as Hex;
     return { verdicts: all('opened'), values, proof, said, label, httpStatus };
@@ -151,7 +152,7 @@ export interface Asker {
  * so this can never read anything, not even what the asker may read. It only finds out where the network says no.
  */
 export async function askWithKey(asker: Asker, contract: Address, handles: Hex[], options: Options = {}): Promise<Answer> {
-  const publicKey = bytesToHex(crypto.getRandomValues(new Uint8Array(800)));
+  const publicKey = `0x${Array.from(crypto.getRandomValues(new Uint8Array(800)), (byte) => byte.toString(16).padStart(2, '0')).join('')}` as Hex;
   // A minute back, because the network compares it with the time of the latest block.
   const start = Math.floor(Date.now() / 1000) - 60;
   const message = { publicKey, contractAddresses: [contract], startTimestamp: BigInt(start), durationDays: 1n, extraData: '0x00' as Hex };
