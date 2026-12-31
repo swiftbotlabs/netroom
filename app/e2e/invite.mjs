@@ -31,6 +31,15 @@ const shot = async ({ page }, name) => {
   if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
 };
 const click = ({ page }, name) => page.getByRole('button', { name, exact: true }).click({ timeout: PATIENCE });
+/** Waits for the room to open. If the page says what is wrong instead, that is the error, at once. */
+const intoRoom = async ({ page }) => {
+  const problem = page.locator('.open-form [role=alert]').first();
+  const failed = problem.waitFor({ timeout: PATIENCE }).then(async () => {
+    throw new Error(`The room did not open: ${(await problem.innerText()).replaceAll('\n', ' ')}`);
+  }, () => new Promise(() => {}));
+  await Promise.race([page.waitForURL(/\/room\/\d+$/, { timeout: PATIENCE }), failed]);
+  say(`the room is ${new URL(page.url()).pathname}`);
+};
 const see = ({ page }, text) => page.getByText(text).first().waitFor({ timeout: PATIENCE });
 
 async function threeFirms() {
@@ -73,7 +82,7 @@ async function threeFirms() {
   check('with a firm removed the room cannot be opened', await host.page.getByRole('button', { name: 'Open the room', exact: true }).isDisabled());
   await host.page.reload();
   await click(host, 'Open the room with 3 members');
-  await host.page.waitForURL(/\/room\/\d+$/, { timeout: PATIENCE });
+  await intoRoom(host);
   const room = host.page.url();
   await Promise.all([phone, desk].map(({ page }) => page.waitForURL(room, { timeout: PATIENCE })));
   say(`all three are in ${new URL(room).pathname}`);
@@ -117,7 +126,8 @@ async function twoPeople() {
   await click(host, 'Add a practice firm');
   await shot(host, '7-two-people');
   await click(host, 'Open the room with 3 members');
-  await Promise.all([host, phone].map(({ page }) => page.waitForURL(/\/room\/\d+$/, { timeout: PATIENCE })));
+  await intoRoom(host);
+  await phone.page.waitForURL(host.page.url(), { timeout: PATIENCE });
   for (const who of [host, phone]) {
     const boxes = who.page.locator('.owe-row input');
     await boxes.first().waitFor({ timeout: PATIENCE });
