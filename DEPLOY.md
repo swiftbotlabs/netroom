@@ -6,7 +6,8 @@ the recorded run, and a Cloudflare account for the website. The [BNB Chain fauce
 
 Each block below starts in the top folder of this repository.
 
-The compiled contracts are in `scripts/artifacts/`, so Foundry is not needed here. CI checks that they match the source.
+The compiled contracts are in `scripts/artifacts/`, so Foundry is not needed here. `forge build` in `contracts/`, then
+`node scripts/export-artifacts.mjs`, makes the same files again from the source.
 
 ## 1. Contracts
 

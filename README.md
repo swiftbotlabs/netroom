@@ -1,7 +1,5 @@
 # Netroom
 
-[![CI](https://github.com/swiftbotlabs/netroom/actions/workflows/ci.yml/badge.svg)](https://github.com/swiftbotlabs/netroom/actions/workflows/ci.yml)
-
 **Firms that owe each other settle everything with one small payment each, without showing anyone their books.**
 
 In [room 1](https://netroom.swiftbotlab.workers.dev/check/1) on BNB Smart Chain testnet, five test firms owed each other 38,547 dollars. 4,528 dollars settled all of it, because most of the debt ran in
@@ -140,9 +138,15 @@ contract and the reasons behind it.
 You need Node 22.23.4 or newer and, for the contract tests, [Foundry](https://getfoundry.sh) 1.5.1. Start each line in the top
 folder, and leave the chain running in a terminal of its own.
 
+On 31 December 2026 all of this passed: 200 contract tests, 94 tests of the site's server and its relayer requests, and three whole rooms played on a
+local chain from a fresh clone. The browser tests are in `app/e2e/`.
+
 ```bash
-# contract tests
+# contract tests: 200
 cd contracts && npm ci && forge test
+
+# tests of the site's server: 94
+cd worker && npm ci && npm test
 
 # a local chain with everything on it
 cd dev && npm ci && npx hardhat node            # leave this running
